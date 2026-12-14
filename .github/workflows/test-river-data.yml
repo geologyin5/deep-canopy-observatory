@@ -1,0 +1,78 @@
+name: Test Rio Negro Data Access
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Test ANA Manaus station 14990000
+        run: |
+          python - <<'PY'
+          from datetime import date, timedelta
+          from zoneinfo import ZoneInfo
+          from datetime import datetime
+          from urllib.parse import urlencode
+          from urllib.request import Request, urlopen
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          import json
+
+          base = 'https://telemetriaws1.ana.gov.br/ServiceANA.asmx/'
+          today = datetime.now(ZoneInfo('America/Manaus')).date()
+          fmt = lambda d: d.strftime('%d/%m/%Y')
+          tests = [
+              ('historical_2010_reviewed', 'HidroSerieHistorica', dict(dataInicio='01/01/2010', dataFim='31/12/2010', tipoDados='1', nivelConsistencia='2')),
+              ('historical_2025_raw', 'HidroSerieHistorica', dict(dataInicio='01/01/2025', dataFim='31/12/2025', tipoDados='1', nivelConsistencia='1')),
+              ('recent_telemetry', 'DadosHidrometeorologicos', dict(dataInicio=fmt(today-timedelta(days=7)), dataFim=fmt(today))),
+          ]
+          out = Path('river-probe'); out.mkdir(exist_ok=True)
+          report = []
+          def local(tag): return tag.rsplit('}', 1)[-1]
+          for label, method, params in tests:
+              print(f'\n=== {label} ===', flush=True)
+              info = {'test': label, 'endpoint': method, 'station': '14990000'}
+              try:
+                  url = base + method + '?' + urlencode(dict(codEstacao='14990000', **params))
+                  with urlopen(Request(url, headers={'User-Agent':'DeepCanopyObservatory/1.0 (research data access test)'}), timeout=60) as response:
+                      raw = response.read(20_000_001)
+                  if len(raw) > 20_000_000: raise ValueError('Response exceeds diagnostic size limit')
+                  root = ET.fromstring(raw)
+                  if local(root.tag).lower() in ('html','fault','error'): raise ValueError('Unexpected response root')
+                  rows = []
+                  for el in root.iter():
+                      fields = {local(c.tag): (c.text or '').strip() for c in el if len(c)==0}
+                      names = set(fields)
+                      if ('DataHora' in names or 'Data' in names) and (any(n.startswith('Cota') for n in names) or 'Nivel' in names):
+                          rows.append(fields)
+                  info.update(xml_root=local(root.tag), rows=len(rows), fields=sorted(set().union(*(r.keys() for r in rows))) if rows else [], sample=rows[:1])
+                  (out / (label + '.xml')).write_bytes(raw)
+                  print(f'Response: {len(raw):,} bytes; {len(rows):,} candidate stage rows')
+                  print('Fields:', ', '.join(info['fields']))
+                  if rows:
+                      print('First row:', json.dumps(rows[0],ensure_ascii=False))
+                  else:
+                      print('No recognized stage rows; response requires inspection.')
+              except Exception as exc:
+                  info['error'] = str(exc)
+                  print('Access failed:', exc)
+              report.append(info)
+          (out/'report.json').write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding='utf-8')
+          print('\n=== SUMMARY ===')
+          for r in report:
+              print(r['test'], ':', r.get('error', str(r.get('rows',0))+' candidate rows'))
+          if not any(r.get('rows',0)>0 for r in report):
+              print('No usable river-stage records confirmed. Inspect report; do not publish empty data.')
+          PY
+      - name: Save diagnostic responses
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rio-negro-data-test
+          path: river-probe/
+          retention-days: 7

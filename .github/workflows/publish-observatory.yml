@@ -10,6 +10,7 @@ on:
       - Historical Thermal Anomaly Backfill
       - Regional Amazon Temperature Archive
       - Amazon River Stage Archive
+      - Regional Amazon Soil Moisture Archive
     types: [completed]
     branches: [main]
 
@@ -49,8 +50,9 @@ jobs:
           cp temperature.html public/
           cp drought.html public/
           cp hydrology.html public/
+          cp soil-moisture.html public/
           cp -r data/regional public/data/
-          for dataset in fires temperature hydrology; do
+          for dataset in fires temperature hydrology soil_moisture; do
             if [ -d "data/$dataset" ]; then
               cp -r "data/$dataset" public/data/
             fi

@@ -4,7 +4,7 @@ name: Publish Observatory
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["Regional Amazon Rainfall Archive"]
+    workflows: ["Regional Amazon Rainfall Archive", "Historical Rainfall Backfill"]
     types: [completed]
     branches: [main]
 

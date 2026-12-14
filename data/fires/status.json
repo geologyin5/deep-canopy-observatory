@@ -1,0 +1,1 @@
+{"retrieved_utc":"2026-12-14T21:21:59.345840+00:00","start_date":"2026-12-10","end_date":"2026-12-14","bbox":[-61.875,-3.875,-59.375,-1.875],"detections":94,"sources":[{"source":"VIIRS_NOAA20_NRT","returned_rows":45,"status":"CSV received; coverage unverified"},{"source":"VIIRS_NOAA21_NRT","returned_rows":49,"status":"CSV received; coverage unverified"}],"years":[2026]}

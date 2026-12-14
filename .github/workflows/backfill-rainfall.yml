@@ -1,0 +1,151 @@
+name: Historical Rainfall Backfill
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+
+permissions:
+  contents: write
+
+# Share the existing regional collector's lock.
+concurrency:
+  group: regional-rainfall
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install openpyxl
+      - name: Collect one missing historical year
+        id: history
+        run: |
+          python - <<'PY'
+          import csv, json, math, os, time
+          from datetime import date, timedelta
+          from pathlib import Path
+          from urllib.parse import urlencode
+          from urllib.request import urlopen
+          from urllib.error import HTTPError
+          from openpyxl import Workbook
+
+          root = Path('data/regional')
+          root.mkdir(parents=True, exist_ok=True)
+          points = [(f'ERA5_{abs(y/4):05.2f}S_{abs(x/4):05.2f}W', y/4, x/4)
+                    for y in range(-15, -7) for x in range(-247, -237)]
+          fields = ['date', 'site_id', 'latitude', 'longitude',
+                    'grid_latitude', 'grid_longitude', 'precipitation_mm', 'source']
+
+          # Start with 2025, then 2024, and so on to 1990.
+          year = next((y for y in range(2025, 1989, -1)
+                       if not (root / f'rainfall_{y}.csv').exists()
+                       or not (root / f'rainfall_{y}.xlsx').exists()), None)
+          if year is None:
+              print('Historical archive already exists for 1990–2025.')
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+                  f.write('changed=false\n')
+              raise SystemExit(0)
+
+          start, end = date(year, 1, 1), date(year, 12, 31)
+          days = [(start + timedelta(days=i)).isoformat()
+                  for i in range((end-start).days+1)]
+          rows, seen = {}, set()
+          print(f'Collecting {year}: {len(days)} days × {len(points)} cells')
+          for offset in range(0, len(points), 10):
+              batch = points[offset:offset+10]
+              params = dict(latitude=','.join(str(p[1]) for p in batch),
+                            longitude=','.join(str(p[2]) for p in batch),
+                            start_date=start.isoformat(), end_date=end.isoformat(),
+                            daily='precipitation_sum', models='era5',
+                            timezone=','.join(['America/Manaus']*len(batch)),
+                            cell_selection='nearest',
+                            elevation=','.join(['nan']*len(batch)),
+                            precipitation_unit='mm')
+              url = 'https://archive-api.open-meteo.com/v1/archive?' + urlencode(params)
+              try:
+                  with urlopen(url, timeout=90) as response:
+                      result = json.load(response)
+              except HTTPError as exc:
+                  detail = exc.read().decode('utf-8', errors='replace')
+                  raise RuntimeError(f'Open-Meteo HTTP {exc.code}: {detail}') from exc
+              if not isinstance(result, list) or len(result) != len(batch):
+                  raise ValueError('Unexpected number of API locations')
+              for (sid, lat, lon), item in zip(batch, result):
+                  glat, glon = float(item['latitude']), float(item['longitude'])
+                  if abs(glat-lat) > .02 or abs(glon-lon) > .02:
+                      raise ValueError(f'Grid mismatch: {sid}, {glat}, {glon}')
+                  key = (round(glat,5), round(glon,5))
+                  if key in seen:
+                      raise ValueError(f'Duplicate grid cell: {key}')
+                  seen.add(key)
+                  if item['daily_units']['precipitation_sum'] != 'mm':
+                      raise ValueError('Unexpected precipitation unit')
+                  d = item['daily']
+                  if d['time'] != days or len(d['precipitation_sum']) != len(days):
+                      raise ValueError(f'Incomplete dates: {sid}')
+                  for day, mm in zip(days, d['precipitation_sum']):
+                      if mm is None or not math.isfinite(mm) or mm < 0:
+                          raise ValueError(f'Invalid precipitation: {sid}, {day}')
+                      rows[day,sid] = [day,sid,lat,lon,glat,glon,mm,'Open-Meteo ERA5']
+              print(f'Validated {offset+len(batch)} of {len(points)} cells', flush=True)
+              # Long requests have weighted API charges. Space batches apart.
+              if offset+10 < len(points):
+                  time.sleep(65)
+
+          ordered = [rows[day,sid] for day in days for sid,_,_ in points]
+          assert len(ordered) == len(days)*len(points)
+          with (root / f'rainfall_{year}.csv').open('w', newline='', encoding='utf-8') as f:
+              w = csv.writer(f)
+              w.writerow(fields)
+              w.writerows(ordered)
+          wb = Workbook()
+          ws = wb.active
+          ws.title = 'Rainfall'
+          ws.append(fields)
+          for r in ordered:
+              ws.append([date.fromisoformat(r[0]), *r[1:]])
+          ws.freeze_panes = 'A2'
+          ws.auto_filter.ref = ws.dimensions
+          for col in 'ABCDEFGH':
+              ws.column_dimensions[col].width = 23
+          meta = wb.create_sheet('Metadata')
+          for r in [
+              ['Source', 'ECMWF ERA5 via Open-Meteo Historical Weather API'],
+              ['Source URL', 'https://open-meteo.com/en/docs/historical-weather-api'],
+              ['License', 'CC BY 4.0; free API for noncommercial use'],
+              ['Variable', 'Daily total precipitation (mm); reanalysis estimate'],
+              ['Timezone', 'America/Manaus'],
+              ['Coordinates', 'WGS84 / EPSG:4326; requested and returned centers'],
+              ['Grid', '0.25 degree candidate cells; nearest selection, no elevation downscaling'],
+              ['Coverage', 'Raster extent and surrounding edge cells; not eligible forest mask'],
+              ['First date', start.isoformat()], ['Last date', end.isoformat()],
+              ['Records', len(ordered)]]:
+              meta.append(r)
+          meta.column_dimensions['A'].width = 25
+          meta.column_dimensions['B'].width = 95
+          wb.save(root / f'rainfall_{year}.xlsx')
+          print(f'Completed {year}: {len(ordered)} records')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('changed=true\n')
+          PY
+      - name: Regenerate historical map data
+        if: steps.history.outputs.changed == 'true'
+        run: python .github/scripts/generate_rainfall_grid.py
+      - name: Commit historical archive
+        if: steps.history.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/regional/
+          git diff --cached --quiet || git commit -m "Extend historical rainfall archive"
+          git pull --rebase origin main
+          git push origin HEAD:main

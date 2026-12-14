@@ -1,0 +1,144 @@
+name: Historical Thermal Anomaly Backfill
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2,8,14,20 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: amazon-firms
+  cancel-in-progress: false
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install openpyxl
+      - name: Archive one historical month
+        env:
+          FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
+        run: |
+          python - <<'PY'
+          import calendar, csv, io, json, math, os, time
+          from datetime import date, datetime, timedelta, timezone
+          from pathlib import Path
+          from urllib.request import urlopen
+          from urllib.error import HTTPError, URLError
+          from openpyxl import Workbook
+          
+          ROOT=Path('data/fires/history')
+          BBOX=(-61.875,-3.875,-59.375,-1.875)
+          SOURCES=('VIIRS_SNPP_SP','VIIRS_NOAA20_SP','VIIRS_NOAA21_SP')
+          FIELDS='source latitude longitude acq_date acq_time_utc confidence frp_mw bright_ti4_k bright_ti5_k scan_km track_km daynight version'.split()
+          KEY=os.environ.get('FIRMS_MAP_KEY','').strip()
+          BASE='https://firms.modaps.eosdis.nasa.gov/api/'
+          
+          def fetch(path):
+              for attempt in range(3):
+                  try:
+                      with urlopen(BASE+path,timeout=60) as response:
+                          return response.read().decode('utf-8-sig')
+                  except HTTPError as e:
+                      if e.code not in (429,500,502,503,504) or attempt==2:
+                          raise RuntimeError(f'FIRMS HTTP {e.code}') from None
+                  except (URLError,TimeoutError):
+                      if attempt==2: raise RuntimeError('FIRMS connection failed') from None
+                  time.sleep(15*(attempt+1))
+          
+          def num(v):
+              if v is None or not str(v).strip(): return None
+              n=float(v)
+              if not math.isfinite(n): raise ValueError('Invalid numeric observation')
+              return n
+          
+          def parse(body,source,start,end):
+              reader=csv.DictReader(io.StringIO(body))
+              required=set('latitude longitude acq_date acq_time confidence frp bright_ti4 bright_ti5 scan track daynight version'.split())
+              if not required.issubset(reader.fieldnames or []):
+                  raise ValueError(f'{source}: response did not contain expected CSV headers')
+              rows=[]
+              for r in reader:
+                  lat,lon=num(r['latitude']),num(r['longitude'])
+                  if lat is None or lon is None or not (BBOX[0]<=lon<=BBOX[2] and BBOX[1]<=lat<=BBOX[3]): raise ValueError('Invalid location')
+                  day=date.fromisoformat(r['acq_date']); hhmm=r['acq_time'].strip().zfill(4)
+                  datetime.strptime(hhmm,'%H%M')
+                  if not start<=day<=end: raise ValueError('Unexpected acquisition date')
+                  rows.append(dict(zip(FIELDS,[source,lat,lon,day.isoformat(),hhmm,r['confidence'],num(r['frp']),num(r['bright_ti4']),num(r['bright_ti5']),num(r['scan']),num(r['track']),r['daynight'],r['version']])))
+              return rows
+          
+          def identity(r): return tuple(r[k] for k in ('source','acq_date','acq_time_utc','latitude','longitude'))
+          
+          def month_bounds(m):
+              y,n=map(int,m.split('-')); return date(y,n,1),date(y,n,calendar.monthrange(y,n)[1])
+          
+          def write_json(p,v): p.write_text(json.dumps(v,separators=(',',':'),allow_nan=False),encoding='utf-8')
+          
+          def main():
+              if not KEY: raise SystemExit('Missing FIRMS_MAP_KEY')
+              raw=csv.DictReader(io.StringIO(fetch('data_availability/csv/'+KEY+'/all')))
+              if not {'data_id','min_date','max_date'}.issubset(raw.fieldnames or []): raise ValueError('Invalid availability response')
+              available={r['data_id']:(date.fromisoformat(r['min_date']),date.fromisoformat(r['max_date'])) for r in raw if r['data_id'] in SOURCES and r['min_date'] and r['max_date']}
+              if not available: raise ValueError('No standard VIIRS availability returned')
+              ROOT.mkdir(parents=True,exist_ok=True)
+              index=ROOT/'index.json'; previous=json.loads(index.read_text()) if index.exists() else {'months':[]}
+              done={r['month']:r for r in previous['months']}
+              last=max(v[1] for v in available.values()); first=date(2012,1,1)
+              chosen=None
+              for y in range(last.year,first.year-1,-1):
+                  for m in range(12,0,-1):
+                      month=f'{y:04d}-{m:02d}'; a,b=month_bounds(month)
+                      wanted={s:[max(a,lo).isoformat(),min(b,hi).isoformat()] for s,(lo,hi) in available.items() if max(a,lo)<=min(b,hi)}
+                      if not wanted: continue
+                      existing=done.get(month,{})
+                      if existing.get('coverage')!=wanted or not all((ROOT/f'{month}.{ext}').exists() for ext in ('csv','xlsx','geojson')):
+                          chosen=(month,wanted); break
+                  if chosen: break
+              if not chosen:
+                  print('All currently available months archived.'); return
+              month,wanted=chosen; all_rows={}
+              print('Collecting',month,wanted,flush=True)
+              for source,(start,end) in wanted.items():
+                  a,b=date.fromisoformat(start),date.fromisoformat(end)
+                  while a<=b:
+                      z=min(a+timedelta(days=4),b)
+                      path=f'area/csv/{KEY}/{source}/'+','.join(map(str,BBOX))+f'/{(z-a).days+1}/{a}'
+                      rows=parse(fetch(path),source,a,z)
+                      for r in rows: all_rows[identity(r)]=r
+                      print(source,a,z,len(rows),flush=True)
+                      a=z+timedelta(days=1); time.sleep(1)
+              rows=sorted(all_rows.values(),key=identity)
+              with (ROOT/f'{month}.csv').open('w',newline='',encoding='utf-8') as f:
+                  w=csv.DictWriter(f,fieldnames=FIELDS); w.writeheader(); w.writerows(rows)
+              wb=Workbook(); ws=wb.active; ws.title='Detections'; ws.append(FIELDS)
+              for r in rows: ws.append([r[k] for k in FIELDS])
+              ws.freeze_panes='A2'; ws.auto_filter.ref=ws.dimensions
+              for c in ws.columns: ws.column_dimensions[c[0].column_letter].width=23
+              m=wb.create_sheet('Metadata'); m.append(['Provider','NASA FIRMS VIIRS standard processing']);m.append(['Coordinates','EPSG:4326']);m.append(['Time','UTC']);m.append(['Bounding box',str(BBOX)]);m.append(['Limitations','Detections, not distinct fires; successful queries do not establish complete satellite coverage.'])
+              for s,(a,b) in wanted.items(): m.append([s,f'{a} to {b}'])
+              m.column_dimensions['A'].width=28;m.column_dimensions['B'].width=100
+              wb.save(ROOT/f'{month}.xlsx')
+              write_json(ROOT/f'{month}.geojson',{'type':'FeatureCollection','features':[{'type':'Feature','geometry':{'type':'Point','coordinates':[r['longitude'],r['latitude']]},'properties':r} for r in rows]})
+              done[month]={'month':month,'coverage':wanted,'counts':{s:sum(r['source']==s for r in rows) for s in wanted},'retrieved_utc':datetime.now(timezone.utc).isoformat()}
+              write_json(index,{'bbox':BBOX,'product':'VIIRS standard processing','months':sorted(done.values(),key=lambda r:r['month'],reverse=True)})
+              print(month,len(rows),'detections archived')
+          
+          if __name__=='__main__': main()
+          PY
+      - name: Commit historical archive
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/fires/history/
+          git diff --cached --quiet && exit 0
+          git commit -m 'Extend standard-processed VIIRS archive'
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1

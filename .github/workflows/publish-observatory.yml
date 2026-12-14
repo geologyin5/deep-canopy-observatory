@@ -1,10 +1,14 @@
-
 name: Publish Observatory
 
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["Regional Amazon Rainfall Archive", "Historical Rainfall Backfill", "Amazon Thermal Anomaly Archive", "Historical Thermal Anomaly Backfill"]
+    workflows:
+      - Regional Amazon Rainfall Archive
+      - Historical Rainfall Backfill
+      - Amazon Thermal Anomaly Archive
+      - Historical Thermal Anomaly Backfill
+      - Regional Amazon Temperature Archive
     types: [completed]
     branches: [main]
 
@@ -21,35 +25,32 @@ jobs:
   deploy:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           ref: main
-
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-
       - name: Prepare website
         run: |
           mkdir -p public/data
           cp index.html public/
           cp fires.html public/
+          cp temperature.html public/
           cp -r data/regional public/data/
-          if [ -d data/fires ]; then
-            cp -r data/fires public/data/
-          fi
-
+          for dataset in fires temperature; do
+            if [ -d "data/$dataset" ]; then
+              cp -r "data/$dataset" public/data/
+            fi
+          done
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
         with:
           path: public
-
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4

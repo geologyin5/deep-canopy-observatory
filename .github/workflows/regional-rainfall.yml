@@ -150,6 +150,10 @@ jobs:
               wb.save(ROOT / f'rainfall_{year}.xlsx')
               print(f'{year}: {len(rows)} records across {len(POINTS)} grid locations')
           PY
+          
+      - name: Generate rainfall grid
+        run: python scripts/generate_rainfall_grid.py
+
       - name: Commit archive
         run: |
           git config user.name "github-actions[bot]"

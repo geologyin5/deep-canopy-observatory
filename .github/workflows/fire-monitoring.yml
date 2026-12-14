@@ -1,0 +1,132 @@
+name: Amazon Thermal Anomaly Archive
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 1,7,13,19 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: amazon-firms
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install openpyxl
+      - name: Collect and archive NASA FIRMS detections
+        env:
+          FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
+        run: |
+          python - <<'PY'
+          import csv, io, json, math, os
+          from datetime import datetime, timezone, date, timedelta
+          from pathlib import Path
+          from urllib.request import urlopen
+          from urllib.error import HTTPError, URLError
+          from openpyxl import Workbook
+
+          ROOT = Path('data/fires')
+          BBOX = (-61.875, -3.875, -59.375, -1.875)
+          SOURCES = ['VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT']
+          FIELDS = ['source','latitude','longitude','acq_date','acq_time_utc','confidence','frp_mw','bright_ti4_k','bright_ti5_k','scan_km','track_km','daynight','version']
+          REQUIRED = {'latitude','longitude','acq_date','acq_time','confidence','frp','bright_ti4','bright_ti5','scan','track','daynight','version'}
+          now = datetime.now(timezone.utc)
+          today = now.date()
+          start = today - timedelta(days=4)
+          key = os.environ.get('FIRMS_MAP_KEY','').strip()
+          if not key:
+              raise SystemExit('Missing repository secret FIRMS_MAP_KEY')
+
+          def number(value):
+              if value is None or not str(value).strip():
+                  return None
+              n = float(value)
+              if not math.isfinite(n):
+                  raise ValueError('Non-finite FIRMS measurement')
+              return n
+
+          def identity(r):
+              return (r['source'],r['acq_date'],r['acq_time_utc'],float(r['latitude']),float(r['longitude']))
+
+          def parse(body, source):
+              if not body.strip():
+                  return [], 'empty response; coverage unverified'
+              reader = csv.DictReader(io.StringIO(body))
+              if not REQUIRED.issubset(reader.fieldnames or []):
+                  raise ValueError(f'{source}: unexpected response schema (key or provider error possible)')
+              out = []
+              for r in reader:
+                  lat, lon = number(r['latitude']), number(r['longitude'])
+                  if lat is None or lon is None or not (BBOX[0] <= lon <= BBOX[2] and BBOX[1] <= lat <= BBOX[3]):
+                      raise ValueError(f'{source}: detection outside requested area')
+                  day = date.fromisoformat(r['acq_date'])
+                  if not start <= day <= today:
+                      raise ValueError(f'{source}: detection outside requested UTC date range')
+                  hhmm = r['acq_time'].strip().zfill(4)
+                  datetime.strptime(hhmm,'%H%M')
+                  out.append(dict(zip(FIELDS,[source,lat,lon,day.isoformat(),hhmm,r['confidence'],number(r['frp']),number(r['bright_ti4']),number(r['bright_ti5']),number(r['scan']),number(r['track']),r['daynight'],r['version']])))
+              return out, 'CSV received; coverage unverified'
+
+          recent = {}
+          statuses = []
+          for source in SOURCES:
+              url = 'https://firms.modaps.eosdis.nasa.gov/api/area/csv/' + key + '/' + source + '/' + ','.join(map(str,BBOX)) + '/5'
+              try:
+                  with urlopen(url, timeout=90) as response:
+                      body = response.read().decode('utf-8-sig')
+              except HTTPError as e:
+                  raise SystemExit(f'{source}: NASA FIRMS HTTP {e.code}; no archive changed') from None
+              except (URLError, TimeoutError):
+                  raise SystemExit(f'{source}: NASA FIRMS connection failed; no archive changed') from None
+              rows, status = parse(body,source)
+              statuses.append({'source':source,'returned_rows':len(rows),'status':status})
+              for row in rows:
+                  recent[identity(row)] = row
+              print(f'{source}: {len(rows)} returned detections')
+
+          ROOT.mkdir(parents=True,exist_ok=True)
+          for year in sorted({start.year,today.year}):
+              path = ROOT / f'fires_{year}.csv'
+              merged = {}
+              if path.exists():
+                  with path.open(newline='',encoding='utf-8') as f:
+                      for r in csv.DictReader(f):
+                          for field in ['latitude','longitude','frp_mw','bright_ti4_k','bright_ti5_k','scan_km','track_km']:
+                              r[field] = number(r[field])
+                          merged[identity(r)] = r
+              merged.update({k:r for k,r in recent.items() if r['acq_date'].startswith(str(year))})
+              rows = sorted(merged.values(),key=identity)
+              with path.open('w',newline='',encoding='utf-8') as f:
+                  w = csv.DictWriter(f,fieldnames=FIELDS); w.writeheader(); w.writerows(rows)
+              wb = Workbook(); ws = wb.active; ws.title = 'Detections'; ws.append(FIELDS)
+              for r in rows: ws.append([r[k] for k in FIELDS])
+              ws.freeze_panes = 'A2'; ws.auto_filter.ref = ws.dimensions
+              for col in ws.columns: ws.column_dimensions[col[0].column_letter].width = 23
+              m = wb.create_sheet('Metadata')
+              for row in [('Source','NASA LANCE FIRMS VIIRS NOAA-20 and NOAA-21 NRT'),('API','https://firms.modaps.eosdis.nasa.gov/api/area'),('Time','UTC'),('Coordinates','WGS84 EPSG:4326'),('Extent',str(BBOX)),('Archive','Union of observed provisional detections; not reconciled to standard products'),('Limitations','Detections are not individual fires or burned area; empty results do not establish absence of fire')]: m.append(row)
+              m.column_dimensions['A'].width=24; m.column_dimensions['B'].width=100
+              wb.save(ROOT / f'fires_{year}.xlsx')
+          features = [{'type':'Feature','geometry':{'type':'Point','coordinates':[r['longitude'],r['latitude']]},'properties':r} for r in sorted(recent.values(),key=identity)]
+          (ROOT/'fires_recent.geojson').write_text(json.dumps({'type':'FeatureCollection','features':features},separators=(',',':'),allow_nan=False),encoding='utf-8')
+          (ROOT/'status.json').write_text(json.dumps({'retrieved_utc':now.isoformat(),'start_date':start.isoformat(),'end_date':today.isoformat(),'bbox':BBOX,'detections':len(features),'sources':statuses,'years':[int(p.stem[-4:]) for p in sorted(ROOT.glob('fires_????.csv'))]},separators=(',',':')),encoding='utf-8')
+          print(f'Saved {len(features)} recent unique detection records')
+          PY
+      - name: Save fire archive
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/fires/
+          git diff --cached --quiet && exit 0
+          git commit -m 'Update NASA FIRMS detection archive'
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1

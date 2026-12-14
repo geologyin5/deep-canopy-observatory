@@ -11,6 +11,7 @@ on:
       - Regional Amazon Temperature Archive
       - Amazon River Stage Archive
       - Regional Amazon Soil Moisture Archive
+      - Regional Amazon Vegetation Archive
     types: [completed]
     branches: [main]
 
@@ -51,8 +52,9 @@ jobs:
           cp drought.html public/
           cp hydrology.html public/
           cp soil-moisture.html public/
+          cp vegetation.html public/
           cp -r data/regional public/data/
-          for dataset in fires temperature hydrology soil_moisture; do
+          for dataset in fires temperature hydrology soil_moisture vegetation; do
             if [ -d "data/$dataset" ]; then
               cp -r "data/$dataset" public/data/
             fi

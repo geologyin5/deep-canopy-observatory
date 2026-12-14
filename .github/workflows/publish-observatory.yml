@@ -4,7 +4,7 @@ name: Publish Observatory
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["Regional Amazon Rainfall Archive", "Historical Rainfall Backfill"]
+    workflows: ["Regional Amazon Rainfall Archive", "Historical Rainfall Backfill", "Amazon Thermal Anomaly Archive"]
     types: [completed]
     branches: [main]
 
@@ -39,7 +39,11 @@ jobs:
         run: |
           mkdir -p public/data
           cp index.html public/
+          cp fires.html public/
           cp -r data/regional public/data/
+          if [ -d data/fires ]; then
+            cp -r data/fires public/data/
+          fi
 
       - name: Upload website
         uses: actions/upload-pages-artifact@v4

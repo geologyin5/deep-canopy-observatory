@@ -1,0 +1,138 @@
+name: Regional Amazon Temperature Archive
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Current year or one historical year"
+        type: choice
+        options: [current, history]
+        default: current
+  schedule:
+    - cron: '23 21 * * *'
+    - cron: '23 16 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: regional-rainfall
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install openpyxl
+      - name: Collect temperature archive
+        env:
+          MODE: ${{ (github.event_name == 'schedule' && github.event.schedule == '23 16 * * *' && 'history') || inputs.mode || 'current' }}
+        run: |
+          python - <<'PYCODE'
+          import csv, json, math, time, os
+          from datetime import date, timedelta, datetime, timezone
+          from pathlib import Path
+          from urllib.parse import urlencode
+          from urllib.request import urlopen
+          from openpyxl import Workbook
+
+          ROOT = Path('data/temperature')
+          ROOT.mkdir(parents=True, exist_ok=True)
+          END = datetime.now(timezone.utc).date() - timedelta(days=7)
+          POINTS = [(f'ERA5_{abs(y/4):05.2f}S_{abs(x/4):05.2f}W', y/4, x/4)
+                    for y in range(-15,-7) for x in range(-247,-237)]
+          VARS = ['temperature_2m_min','temperature_2m_mean','temperature_2m_max']
+          COLS = ['min_c','mean_c','max_c']
+          FIELDS = ['date','site_id','latitude','longitude','grid_latitude','grid_longitude',*COLS,'source']
+
+          def days(a,b):
+              return [(a+timedelta(days=i)).isoformat() for i in range((b-a).days+1)]
+
+          def fetch(a,b):
+              expected=days(a,b); rows={}; seen=set()
+              for i in range(0,len(POINTS),10):
+                  batch=POINTS[i:i+10]
+                  params=dict(latitude=','.join(str(p[1]) for p in batch),longitude=','.join(str(p[2]) for p in batch),start_date=a.isoformat(),end_date=b.isoformat(),daily=','.join(VARS),models='era5',timezone=','.join(['America/Manaus']*len(batch)),cell_selection='nearest',elevation=','.join(['nan']*len(batch)),temperature_unit='celsius')
+                  with urlopen('https://archive-api.open-meteo.com/v1/archive?'+urlencode(params),timeout=90) as response:
+                      result=json.load(response)
+                  if not isinstance(result,list) or len(result)!=len(batch): raise ValueError('Unexpected location count')
+                  for (sid,lat,lon),item in zip(batch,result):
+                      glat,glon=float(item['latitude']),float(item['longitude'])
+                      if abs(glat-lat)>.02 or abs(glon-lon)>.02 or (glat,glon) in seen: raise ValueError(f'Grid mismatch {sid}')
+                      seen.add((glat,glon)); daily=item['daily']
+                      if daily['time']!=expected or any(item['daily_units'][v]!='°C' or len(daily[v])!=len(expected) for v in VARS): raise ValueError(f'Invalid dates or units {sid}')
+                      for j,day in enumerate(expected):
+                          vals=[daily[v][j] for v in VARS]
+                          if any(v is None or not math.isfinite(v) for v in vals) or not vals[0]<=vals[1]<=vals[2]: raise ValueError(f'Invalid temperature {sid} {day}')
+                          rows[day,sid]=[day,sid,lat,lon,glat,glon,*vals,'Open-Meteo ERA5']
+                  print(f'Validated {i+len(batch)} of 80 cells',flush=True)
+                  if len(expected)>60 and i+len(batch)<80: time.sleep(65)
+              return rows
+
+          def update(year,last):
+              first=date(year,1,1); path=ROOT/f'temperature_{year}.csv'; old={}
+              if path.exists():
+                  with path.open(newline='',encoding='utf-8') as f:
+                      r=csv.reader(f)
+                      if next(r)!=FIELDS: raise ValueError('Unexpected CSV schema')
+                      for row in r: old[row[0],row[1]]=[row[0],row[1],*map(float,row[2:9]),row[9]]
+              expected=days(first,last)
+              missing=next((d for d in expected if any((d,p[0]) not in old for p in POINTS)),None)
+              refresh=max(first,END-timedelta(days=13))
+              start=min(date.fromisoformat(missing),refresh) if missing else refresh
+              if start<=last: old.update(fetch(start,last))
+              ordered=[old[d,p[0]] for d in expected for p in POINTS]
+              with path.open('w',newline='',encoding='utf-8') as f:
+                  w=csv.writer(f);w.writerow(FIELDS);w.writerows(ordered)
+              wb=Workbook();ws=wb.active;ws.title='Temperature';ws.append(FIELDS)
+              for r in ordered: ws.append([date.fromisoformat(r[0]),*r[1:]])
+              ws.freeze_panes='A2';ws.auto_filter.ref=ws.dimensions
+              for col in 'ABCDEFGHIJ': ws.column_dimensions[col].width=23
+              m=wb.create_sheet('Metadata')
+              for r in [('Source','ECMWF ERA5 via Open-Meteo Historical Weather API'),('URL','https://open-meteo.com/en/docs/historical-weather-api'),('License','CC BY 4.0; noncommercial free API'),('Variable','Daily minimum, mean, maximum 2m air temperature; degrees Celsius'),('Timezone','America/Manaus'),('Grid','WGS84 / EPSG:4326, 0.25 degrees, no elevation downscaling'),('Coverage','Same 80-cell rectangle as rainfall, not exact forest mask'),('First date',expected[0]),('Last date',expected[-1]),('Records',len(ordered))]: m.append(r)
+              m.column_dimensions['A'].width=25;m.column_dimensions['B'].width=100;wb.save(ROOT/f'temperature_{year}.xlsx')
+              values={k:[[old[d,p[0]][6+j] for p in POINTS] for d in expected] for j,k in enumerate(COLS)}
+              (ROOT/f'daily_{year}.json').write_text(json.dumps({'year':year,'dates':expected,'values':values},separators=(',',':'),allow_nan=False),encoding='utf-8')
+              print(f'{year}: {len(ordered)} temperature records',flush=True)
+
+          def complete(year,last):
+              p=ROOT/f'daily_{year}.json'
+              if not p.exists() or not (ROOT/f'temperature_{year}.csv').exists() or not (ROOT/f'temperature_{year}.xlsx').exists(): return False
+              d=json.loads(p.read_text());return d['dates']==days(date(year,1,1),last)
+
+          def main():
+              current=END.year
+              if os.environ.get('MODE','current')=='history':
+                  if not (ROOT/f'daily_{current}.json').exists():
+                      print('Collect current year first.'); return
+                  year=next((y for y in range(current-1,1989,-1) if not complete(y,date(y,12,31))),None)
+                  if year is None:
+                      print('Historical temperature archive complete.'); return
+                  update(year,date(year,12,31))
+              else:
+                  update(current,END)
+                  # Finish the previous calendar year as the publication cutoff crosses New Year.
+                  if END.timetuple().tm_yday<=13 and (ROOT/f'temperature_{current-1}.csv').exists():
+                      update(current-1,date(current-1,12,31))
+              years=[]
+              for p in sorted(ROOT.glob('daily_????.json')):
+                  d=json.loads(p.read_text()); ds=d['dates'];years.append({'year':d['year'],'file':p.name,'first_date':ds[0],'last_date':ds[-1],'days':len(ds)})
+              (ROOT/'index.json').write_text(json.dumps({'source':'ECMWF ERA5 via Open-Meteo','units':'°C','timezone':'America/Manaus','cell_count':80,'latest_date':years[-1]['last_date'],'years':years},separators=(',',':')),encoding='utf-8')
+
+          if __name__=='__main__': main()
+          PYCODE
+      - name: Commit temperature archive
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/temperature/
+          git diff --cached --quiet && exit 0
+          git commit -m 'Update temperature archive'
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1

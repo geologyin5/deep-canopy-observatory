@@ -1,0 +1,100 @@
+name: Test Amazon Vegetation Data Access
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Earth Engine client
+        run: pip install earthengine-api
+      - name: Test Earth Engine and MODIS vegetation
+        env:
+          GEE_CREDENTIALS: ${{ secrets.GEE_CREDENTIALS }}
+        run: |
+          python - <<'PY'
+          import json, math, os
+          from pathlib import Path
+          import ee
+          from google.oauth2 import service_account
+
+          secret = os.environ.get('GEE_CREDENTIALS', '').strip()
+          if not secret:
+              raise SystemExit('Repository secret GEE_CREDENTIALS is missing')
+          try:
+              info = json.loads(secret)
+              project = info['project_id']
+              credentials = service_account.Credentials.from_service_account_info(
+                  info, scopes=['https://www.googleapis.com/auth/earthengine',
+                                'https://www.googleapis.com/auth/cloud-platform'])
+          except Exception:
+              raise SystemExit('Invalid service-account JSON; check the GitHub secret') from None
+          ee.Initialize(credentials, project=project)
+          print('Earth Engine initialization successful', flush=True)
+
+          local_grid = json.loads(Path('data/regional/maps/grid.geojson').read_text())
+          features = local_grid['features']
+          assert len(features) == 80
+          cells = ee.FeatureCollection([
+              ee.Feature(ee.Geometry(f['geometry'], geodesic=False),
+                         {'cell_index': f['properties']['cell_index'],
+                          'site_id': f['properties']['site_id']})
+              for f in features])
+          region = ee.Geometry.Rectangle([-61.875, -3.875, -59.375, -1.875], geodesic=False)
+          collection = ee.ImageCollection('MODIS/061/MOD13Q1').filterBounds(region)
+          latest = ee.Image(collection.sort('system:time_start', False).first())
+          composite = latest.date().format('YYYY-MM-dd').getInfo()
+          print(f'Latest composite start date: {composite}', flush=True)
+
+          # Strict good-quality land pixels. No forest-only mask is applied.
+          qa = latest.select('DetailedQA')
+          raw = latest.select(['NDVI', 'EVI'])
+          valid = (latest.select('SummaryQA').eq(0)
+                   .And(qa.rightShift(11).bitwiseAnd(7).eq(1))
+                   .And(qa.bitwiseAnd(1 << 8).eq(0))
+                   .And(qa.bitwiseAnd(1 << 10).eq(0))
+                   .And(qa.bitwiseAnd(1 << 15).eq(0))
+                   .And(raw.gte(-2000).And(raw.lte(10000)).reduce(ee.Reducer.min())))
+          indices = raw.multiply(0.0001).updateMask(valid)
+          image = indices.addBands(valid.unmask(0).rename('valid_fraction'))
+          projection = raw.select('NDVI').projection()
+          reduced = image.reduceRegions(collection=cells, reducer=ee.Reducer.mean(),
+                                        crs=projection, tileScale=4)
+          result = reduced.getInfo()['features']
+          rows = sorted([f['properties'] for f in result], key=lambda p: p['cell_index'])
+          if [p['cell_index'] for p in rows] != list(range(80)):
+              raise ValueError('Unexpected grid cell indices')
+          for p in rows:
+              for k in ['NDVI', 'EVI']:
+                  v = p.get(k)
+                  if v is not None and (not math.isfinite(v) or not -0.200001 <= v <= 1.000001):
+                      raise ValueError(f'Invalid {k} value')
+              v = p.get('valid_fraction')
+              if v is None or not math.isfinite(v) or not 0 <= v <= 1.000001:
+                  raise ValueError('Invalid valid pixel fraction')
+          usable = [p for p in rows if p.get('NDVI') is not None and p.get('EVI') is not None]
+          print(f'Grid cells returned: {len(rows)}; with valid NDVI and EVI: {len(usable)}')
+          if not usable:
+              raise SystemExit('No usable vegetation pixels in latest composite')
+          print('Example cell:', json.dumps(usable[0], allow_nan=False))
+          print('Mean valid land pixel fraction across grid:', round(sum(p['valid_fraction'] for p in rows)/80, 4))
+          out = Path('vegetation-probe'); out.mkdir(exist_ok=True)
+          (out/'report.json').write_text(json.dumps({'dataset':'MODIS/061/MOD13Q1',
+              'composite_start':composite, 'cells':rows}, indent=2, allow_nan=False))
+          print('Vegetation test successful')
+          PY
+      - name: Save test results
+        uses: actions/upload-artifact@v4
+        with:
+          name: vegetation-probe
+          path: vegetation-probe/
+          retention-days: 7

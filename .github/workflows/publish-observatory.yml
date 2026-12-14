@@ -9,6 +9,7 @@ on:
       - Amazon Thermal Anomaly Archive
       - Historical Thermal Anomaly Backfill
       - Regional Amazon Temperature Archive
+      - Amazon River Stage Archive
     types: [completed]
     branches: [main]
 
@@ -47,8 +48,9 @@ jobs:
           cp fires.html public/
           cp temperature.html public/
           cp drought.html public/
+          cp hydrology.html public/
           cp -r data/regional public/data/
-          for dataset in fires temperature; do
+          for dataset in fires temperature hydrology; do
             if [ -d "data/$dataset" ]; then
               cp -r "data/$dataset" public/data/
             fi

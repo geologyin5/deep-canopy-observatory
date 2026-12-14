@@ -1,0 +1,95 @@
+name: Test Landsat NDVI and NBR
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install earthengine-api
+      - name: Test historical and modern Landsat spectral indices
+        env:
+          GEE_CREDENTIALS: ${{ secrets.GEE_CREDENTIALS }}
+        run: |
+          python - <<'PY'
+          import ee, json, os, math
+          from pathlib import Path
+
+          credentials = json.loads(os.environ['GEE_CREDENTIALS'])
+          ee.Initialize(ee.ServiceAccountCredentials(credentials['client_email'], key_data=json.dumps(credentials)), project=credentials['project_id'])
+          print('Earth Engine initialized successfully')
+          # Diagnostic only: two small 6 km test windows within monitoring area.
+          # Use exact projected raster CRS and 30 m scale, not a coarse grid mean first.
+          windows = ee.FeatureCollection([
+              ee.Feature(ee.Geometry.Rectangle([-60.80,-2.80,-60.75,-2.75], None, False), {'test_site':'west'}),
+              ee.Feature(ee.Geometry.Rectangle([-59.90,-3.10,-59.85,-3.05], None, False), {'test_site':'east'})
+          ])
+          sensors = {
+              'LT05': (['SR_B3','SR_B4','SR_B7'], False),
+              'LE07': (['SR_B3','SR_B4','SR_B7'], False),
+              'LC08': (['SR_B4','SR_B5','SR_B7'], True),
+              'LC09': (['SR_B4','SR_B5','SR_B7'], True),
+          }
+          def prepare(image, bands, oli):
+              qa = image.select('QA_PIXEL')
+              bits = 1|2|8|16|32|128  # fill, dilated cloud, cloud, shadow, snow, water
+              if oli: bits |= 4      # cirrus is defined for OLI
+              mask = qa.bitwiseAnd(bits).eq(0).And(image.select('QA_RADSAT').eq(0))
+              sr = image.select(bands,['red','nir','swir2']).multiply(0.0000275).add(-0.2)
+              red,nir,swir = sr.select('red'),sr.select('nir'),sr.select('swir2')
+              # Nonnegative input reflectances and positive denominators for bounded indices.
+              mask = mask.And(sr.gte(0).reduce(ee.Reducer.min())).And(nir.add(red).gt(0)).And(nir.add(swir).gt(0))
+              ndvi = nir.subtract(red).divide(nir.add(red)).rename('NDVI')
+              nbr = nir.subtract(swir).divide(nir.add(swir)).rename('NBR')
+              return ndvi.addBands(nbr).updateMask(mask).copyProperties(image,['system:time_start'])
+
+          report = {'method':'Exploratory test; median of per-scene paired indices; no sensor harmonization or forest mask; not CDR', 'scale_m':30,'crs':'EPSG:32620','tests':[]}
+          for year in (1990,2000,2024):
+              start,end = f'{year}-01-01',f'{year+1}-01-01'
+              print(f'\nTesting {year}', flush=True)
+              merged = None
+              counts = {}
+              for mission,(bands,oli) in sensors.items():
+                  raw = ee.ImageCollection(f'LANDSAT/{mission}/C02/T1_L2').filterBounds(windows.geometry()).filterDate(start,end)
+                  counts[mission] = raw.size().getInfo()
+                  if counts[mission]:
+                      processed = raw.map(lambda im: prepare(im,bands,oli))
+                      merged = processed if merged is None else merged.merge(processed)
+              print('Scene counts (intersect test windows):',json.dumps(counts),flush=True)
+              if merged is None:
+                  report['tests'].append({'year':year,'scene_counts':counts,'status':'no scenes'}); continue
+              composite = merged.median()
+              obs = merged.select('NDVI').count().unmask(0,False).rename('mean_valid_observations')
+              valid = obs.gt(0).rename('valid_fraction')
+              result = composite.addBands(obs).addBands(valid).reduceRegions(collection=windows,reducer=ee.Reducer.mean(),scale=30,crs='EPSG:32620',tileScale=4).getInfo()
+              rows = [f['properties'] for f in result['features']]
+              for row in rows:
+                  for k in ('NDVI','NBR'):
+                      v = row.get(k)
+                      if v is not None and (not math.isfinite(v) or not -1.000001 <= v <= 1.000001): raise ValueError(f'Invalid {k}')
+                  v = row.get('valid_fraction')
+                  if v is None or not math.isfinite(v) or not 0 <= v <= 1.000001: raise ValueError('Invalid coverage')
+                  print(json.dumps(row,allow_nan=False),flush=True)
+              report['tests'].append({'year':year,'scene_counts':counts,'sites':rows})
+          out=Path('landsat-probe');out.mkdir(exist_ok=True)
+          (out/'report.json').write_text(json.dumps(report,indent=2,allow_nan=False),encoding='utf-8')
+          if not any(r.get('NDVI') is not None and r.get('NBR') is not None for t in report['tests'] for r in t.get('sites',[])):
+              raise SystemExit('No valid paired observations in test windows')
+          print('Landsat NDVI/NBR diagnostic completed; inspect coverage for each year.')
+          PY
+      - name: Save diagnostic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: landsat-probe
+          path: landsat-probe/
+          retention-days: 7
+          if-no-files-found: warn

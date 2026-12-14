@@ -1,0 +1,151 @@
+name: Regional Amazon Rainfall Archive
+
+on:
+  schedule:
+    - cron: '43 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: regional-rainfall
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install openpyxl
+      - name: Collect regional rainfall
+        run: |
+          python - <<'PY'
+          import csv, json, math, time
+          from datetime import date, timedelta
+          from pathlib import Path
+          from urllib.parse import urlencode
+          from urllib.request import urlopen
+          from openpyxl import Workbook
+
+          FIRST = date(2026, 1, 1)
+          END = date.today() - timedelta(days=7)
+          ROOT = Path('data/regional')
+          ROOT.mkdir(parents=True, exist_ok=True)
+          # Quarter-degree grid cells intersecting the supplied raster rectangle.
+          POINTS = [(f'ERA5_{abs(y/4):05.2f}S_{abs(x/4):05.2f}W', y/4, x/4)
+                    for y in range(-15, -7) for x in range(-247, -237)]
+          FIELDS = ['date', 'site_id', 'latitude', 'longitude',
+                    'grid_latitude', 'grid_longitude', 'precipitation_mm', 'source']
+
+          def dates_between(a, b):
+              return [(a + timedelta(days=i)).isoformat() for i in range((b-a).days+1)]
+
+          def fetch(a, b):
+              expected = dates_between(a, b)
+              rows, seen = [], set()
+              for offset in range(0, len(POINTS), 10):
+                  batch = POINTS[offset:offset+10]
+                  params = dict(latitude=','.join(str(p[1]) for p in batch),
+                                longitude=','.join(str(p[2]) for p in batch),
+                                start_date=a.isoformat(), end_date=b.isoformat(),
+                                daily='precipitation_sum', models='era5',
+                                timezone='America/Manaus', cell_selection='nearest',
+                                elevation='nan', precipitation_unit='mm')
+                  url = 'https://archive-api.open-meteo.com/v1/archive?' + urlencode(params)
+                  with urlopen(url, timeout=90) as response:
+                      result = json.load(response)
+                  if not isinstance(result, list) or len(result) != len(batch):
+                      raise ValueError('Unexpected number of API locations')
+                  for (sid, lat, lon), item in zip(batch, result):
+                      glat, glon = float(item['latitude']), float(item['longitude'])
+                      if abs(glat-lat) > .02 or abs(glon-lon) > .02:
+                          raise ValueError(f'Grid mismatch {sid}: {glat}, {glon}; expected {lat}, {lon}')
+                      key = (round(glat, 5), round(glon, 5))
+                      if key in seen:
+                          raise ValueError(f'Duplicate provider grid cell: {key}')
+                      seen.add(key)
+                      if item['daily_units']['precipitation_sum'] != 'mm':
+                          raise ValueError('Unexpected precipitation unit')
+                      d = item['daily']
+                      if d['time'] != expected or len(d['precipitation_sum']) != len(expected):
+                          raise ValueError(f'Incomplete dates: {sid}')
+                      for day, value in zip(expected, d['precipitation_sum']):
+                          if value is None or not math.isfinite(value) or value < 0:
+                              raise ValueError(f'Invalid precipitation: {sid} {day}')
+                          rows.append([day, sid, lat, lon, glat, glon, value, 'Open-Meteo ERA5'])
+                  # Long historical requests count as multiple API calls.
+                  if offset+10 < len(POINTS) and len(expected) > 60:
+                      time.sleep(35)
+              return rows
+
+          for year in range(FIRST.year, END.year+1):
+              first = max(FIRST, date(year, 1, 1))
+              last = min(END, date(year, 12, 31))
+              path = ROOT / f'rainfall_{year}.csv'
+              old = {}
+              if path.exists():
+                  with path.open(newline='', encoding='utf-8') as f:
+                      reader = csv.reader(f)
+                      if next(reader) != FIELDS:
+                          raise ValueError(f'Unexpected CSV header: {path}')
+                      for r in reader:
+                          old[(r[0], r[1])] = [r[0], r[1], *map(float, r[2:7]), r[7]]
+              missing = next((d for d in dates_between(first, last)
+                              if any((d, s[0]) not in old for s in POINTS)), None)
+              if missing is None and last < END-timedelta(days=13):
+                  continue
+              refresh = max(first, END-timedelta(days=13))
+              start = min(date.fromisoformat(missing), refresh) if missing else refresh
+              if start > last:
+                  continue
+              for row in fetch(start, last):
+                  old[(row[0], row[1])] = row
+              rows = [old[(d, s[0])] for d in dates_between(first, last) for s in POINTS]
+              with path.open('w', newline='', encoding='utf-8') as f:
+                  writer = csv.writer(f)
+                  writer.writerow(FIELDS)
+                  writer.writerows(rows)
+              wb = Workbook()
+              ws = wb.active
+              ws.title = 'Rainfall'
+              ws.append(FIELDS)
+              for r in rows:
+                  ws.append([date.fromisoformat(r[0]), *r[1:]])
+              ws.freeze_panes = 'A2'
+              ws.auto_filter.ref = ws.dimensions
+              for col in 'ABCDEFGH':
+                  ws.column_dimensions[col].width = 23
+              meta = wb.create_sheet('Metadata')
+              for r in [
+                  ['Source', 'ECMWF ERA5 via Open-Meteo Historical Weather API'],
+                  ['Source URL', 'https://open-meteo.com/en/docs/historical-weather-api'],
+                  ['License', 'CC BY 4.0; free API for noncommercial use'],
+                  ['Variable', 'Daily total precipitation (mm); reanalysis estimate'],
+                  ['Timezone', 'America/Manaus'],
+                  ['Coordinates', 'WGS84 / EPSG:4326; requested and returned centers'],
+                  ['Grid', '0.25 degree candidate cells; nearest selection, no elevation downscaling'],
+                  ['Extent', 'EPSG:32620; xmin 650985, xmax 884115, ymin -425715, ymax -217185'],
+                  ['Coverage', 'Full raster rectangle, not eligible forest mask; edge cells extend outside'],
+                  ['Site ID', 'Absolute decimal-degree latitude and longitude'],
+                  ['Publication lag', 'Seven-day cutoff; latest 14 days refreshed'],
+                  ['First date', first.isoformat()], ['Last date', last.isoformat()],
+                  ['Records', len(rows)], ['Data provider attribution', 'Open-Meteo / ECMWF ERA5']]:
+                  meta.append(r)
+              meta.column_dimensions['A'].width = 28
+              meta.column_dimensions['B'].width = 105
+              wb.save(ROOT / f'rainfall_{year}.xlsx')
+              print(f'{year}: {len(rows)} records across {len(POINTS)} grid locations')
+          PY
+      - name: Commit archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/regional/
+          git diff --cached --quiet || git commit -m "Update regional rainfall archive"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push

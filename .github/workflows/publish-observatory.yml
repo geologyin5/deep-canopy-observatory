@@ -35,18 +35,26 @@ jobs:
           ref: main
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install drought analysis dependencies
+        run: pip install numpy==2.2.6 scipy==1.15.3
       - name: Prepare website
         run: |
           mkdir -p public/data
           cp index.html public/
           cp fires.html public/
           cp temperature.html public/
+          cp drought.html public/
           cp -r data/regional public/data/
           for dataset in fires temperature; do
             if [ -d "data/$dataset" ]; then
               cp -r "data/$dataset" public/data/
             fi
           done
+      - name: Generate drought analysis
+        run: python .github/scripts/generate_drought.py public/data/drought
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
         with:

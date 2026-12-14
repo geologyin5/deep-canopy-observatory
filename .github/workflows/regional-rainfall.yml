@@ -1,3 +1,67 @@
+name: Regional Amazon Rainfall Archive
+
+on:
+  schedule:
+    - cron: '43 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: regional-rainfall
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install openpyxl
+      - name: Collect regional rainfall
+        run: |
+          python - <<'PY'
+          import csv, json, math, time
+          from datetime import date, timedelta
+          from pathlib import Path
+          from urllib.parse import urlencode
+          from urllib.request import urlopen
+          from urllib.error import HTTPError
+          from openpyxl import Workbook
+
+          FIRST = date(2026, 1, 1)
+          END = date.today() - timedelta(days=7)
+          ROOT = Path('data/regional')
+          ROOT.mkdir(parents=True, exist_ok=True)
+          # Quarter-degree grid cells intersecting the supplied raster rectangle.
+          POINTS = [(f'ERA5_{abs(y/4):05.2f}S_{abs(x/4):05.2f}W', y/4, x/4)
+                    for y in range(-15, -7) for x in range(-247, -237)]
+          FIELDS = ['date', 'site_id', 'latitude', 'longitude',
+                    'grid_latitude', 'grid_longitude', 'precipitation_mm', 'source']
+
+          def dates_between(a, b):
+              return [(a + timedelta(days=i)).isoformat() for i in range((b-a).days+1)]
+
+          def fetch(a, b):
+              expected = dates_between(a, b)
+              rows, seen = [], set()
+              for offset in range(0, len(POINTS), 10):
+                  batch = POINTS[offset:offset+10]
+                  params = dict(latitude=','.join(str(p[1]) for p in batch),
+                                longitude=','.join(str(p[2]) for p in batch),
+                                start_date=a.isoformat(), end_date=b.isoformat(),
+                                daily='precipitation_sum', models='era5',
+                                timezone=','.join(['America/Manaus'] * len(batch)),
+                                cell_selection='nearest',
+                                elevation=','.join(['nan'] * len(batch)),
+                                precipitation_unit='mm')
+                  url = 'https://archive-api.open-meteo.com/v1/archive?' + urlencode(params)
+                  try:
+                      with urlopen(url, timeout=90) as response:
                           result = json.load(response)
                   except HTTPError as exc:
                       detail = exc.read().decode('utf-8', errors='replace')

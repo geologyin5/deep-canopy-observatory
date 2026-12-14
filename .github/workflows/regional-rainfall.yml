@@ -152,7 +152,7 @@ jobs:
           PY
           
       - name: Generate rainfall grid
-        run: python scripts/generate_rainfall_grid.py
+        run: python .github/scripts/generate_rainfall_grid.py
 
       - name: Commit archive
         run: |

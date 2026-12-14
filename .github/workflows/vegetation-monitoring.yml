@@ -1,0 +1,46 @@
+name: Regional Amazon Vegetation Archive
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Current composites or one missing historical year
+        type: choice
+        options: [current, history]
+        default: current
+  schedule:
+    - cron: '19 11 * * *'
+    - cron: '49 18 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: amazon-vegetation
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install earthengine-api openpyxl
+      - name: Collect MODIS vegetation
+        env:
+          GEE_CREDENTIALS: ${{ secrets.GEE_CREDENTIALS }}
+          MODE: ${{ (github.event_name == 'schedule' && github.event.schedule == '49 18 * * *' && 'history') || inputs.mode || 'current' }}
+        run: python .github/scripts/collect_vegetation.py
+      - name: Commit vegetation archive
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/vegetation/
+          git diff --cached --quiet && exit 0
+          git commit -m 'Update MODIS vegetation archive'
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1

@@ -1,0 +1,51 @@
+name: Regional Amazon Landsat Archive
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Latest complete year or historical backfill
+        type: choice
+        options: [current, history]
+        default: current
+      batch_size:
+        description: Cells per Earth Engine request (1 is safest)
+        type: choice
+        options: ['1', '2', '4']
+        default: '2'
+  schedule:
+    - cron: '17 9 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: amazon-landsat
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install earthengine-api openpyxl
+      - name: Collect Landsat NDVI and NBR
+        env:
+          GEE_CREDENTIALS: ${{ secrets.GEE_CREDENTIALS }}
+          MODE: ${{ inputs.mode || 'history' }}
+          BATCH_SIZE: ${{ inputs.batch_size || '2' }}
+        run: python .github/scripts/collect_landsat.py
+      - name: Commit Landsat archive and checkpoints
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/landsat/
+          git diff --cached --quiet && exit 0
+          git commit -m 'Update Landsat spectral archive'
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1

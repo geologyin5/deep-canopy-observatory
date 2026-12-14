@@ -12,6 +12,7 @@ on:
       - Amazon River Stage Archive
       - Regional Amazon Soil Moisture Archive
       - Regional Amazon Vegetation Archive
+      - Regional Amazon Landsat Archive
     types: [completed]
     branches: [main]
 
@@ -53,12 +54,14 @@ jobs:
           cp hydrology.html public/
           cp soil-moisture.html public/
           cp vegetation.html public/
+          cp landsat.html public/
           cp -r data/regional public/data/
-          for dataset in fires temperature hydrology soil_moisture vegetation; do
+          for dataset in fires temperature hydrology soil_moisture vegetation landsat; do
             if [ -d "data/$dataset" ]; then
               cp -r "data/$dataset" public/data/
             fi
           done
+          rm -rf public/data/landsat/work
       - name: Generate drought analysis
         run: python .github/scripts/generate_drought.py public/data/drought
       - name: Upload website

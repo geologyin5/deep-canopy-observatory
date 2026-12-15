@@ -99,13 +99,48 @@ def homepage():
     h.append('''<section class="dc-research-note"><div><h2>Science with context</h2><p>Data availability, quality masks and spatial coverage are documented in each explorer. Original research results and experimental automated reconstructions are kept distinct. Associations are not evidence of causation.</p></div><a href="cdr.html">Read the research methods →</a></section></main>''')
     return ''.join(h)+FOOTER+HOME_JS+NAV_JS+'</body></html>\n'
 
+
+def geographic_upgrade(source, target):
+    """Use actual geography by default; preserve the existing fast-grid fallback."""
+    climate={'rainfall.html','temperature.html','soil-moisture.html'}
+    spectral={'vegetation.html','landsat.html'}
+    if target not in climate | spectral | {'drought.html','fires.html'}:
+        return source
+    pattern=r"L\.tileLayer\('https://tile\.openstreetmap\.org/\{z\}/\{x\}/\{y\}\.png',\{[^}]*\}\)"
+    mapvar='leafletMap' if target in climate else 'leaf' if target in spectral else 'geoMap' if target=='drought.html' else 'map'
+    source,n=re.subn(pattern, 'DCMaps.base('+mapvar+')',source,count=1)
+    if n!=1:
+        raise ValueError(target+': expected geographic basemap not found')
+    if target in climate:
+        old='move(dates.length-1)}catch(e)'
+        new='move(dates.length-1);toggleGeographic()}catch(e)'
+        source=source.replace("Rainfall remains from the local archive.","The selected observations remain from the local archive.").replace("Rainfall data remain available","Archived data remain available")
+        if target=='temperature.html':
+            source=source.replace('Interactive geographic rainfall map','Interactive geographic temperature map')
+    elif target in spectral:
+        old='setDate(dates.length-1)}catch(e)'
+        new='setDate(dates.length-1);toggleMap()}catch(e)'
+        source=source.replace('fillOpacity:.72','fillOpacity:.62')
+    elif target=='drought.html':
+        old="refreshLeaflet()};render()}catch(e)"
+        new="refreshLeaflet()};render();toggleMap()}catch(e)"
+    else:
+        old='await selectPeriod()}catch(e)'
+        new='await selectPeriod();toggleMap()}catch(e)'
+    if source.count(old)!=1:
+        raise ValueError(target+': expected map initialization not found')
+    source=source.replace(old,new,1)
+    source=source.replace('geographic basemap','geographic map')
+    source=source.replace('</head>','<script src="geographic_maps.js"></script></head>',1)
+    return source
+
 def build(public):
     public=Path(public)
     # The original index is still the rainfall source in the repository. The
     # overview is generated only in the deployment directory.
     all_pages=[p[0] for _,pages in GROUPS for p in pages]
     source={p:(public/('index.html' if p=='rainfall.html' else p)).read_text(encoding='utf-8') for p in all_pages}
-    rendered={p:transform(source[p],p) for p in all_pages}
+    rendered={p:transform(geographic_upgrade(source[p],p),p) for p in all_pages}
     rendered['index.html']=homepage()
     for p,html in rendered.items():
         html = html.replace("Deep Canopy", "DeepCanopy")
@@ -116,7 +151,8 @@ def build(public):
         if not re.search(r'<link\b[^>]*\brel=["\']canonical["\']', html, re.I):
             html = re.sub(r'</head>', lambda _: f'<link rel="canonical" href="{escape(canonical, quote=True)}">\n</head>', html, count=1, flags=re.I)
         (public/p).write_text(html,encoding='utf-8')
-    (public/'observatory.css').write_text(CSS,encoding='utf-8')
+    (public/'observatory.css').write_text(CSS+'''\n.dc-map-compare{padding:13px 15px;border:1px solid var(--dc-line);border-radius:9px;background:#f8faf7;margin:12px 0}.dc-compare-controls{display:flex;gap:12px 20px;align-items:end;flex-wrap:wrap;margin:8px 0}.dc-compare-controls label{display:grid;gap:4px;font-size:12px;font-weight:600;max-width:100%}.dc-compare-controls select{max-width:100%;width:100%}.dc-compare-note,.dc-compare-legend{font-size:12px;color:var(--dc-muted);margin:6px 0}.dc-compare-bar{height:10px;border-radius:4px;max-width:300px}.dc-compare-scale{display:flex;justify-content:space-between;max-width:300px}.dc-map-compare:has(select:focus-visible){outline:1px solid #87a997}.leaflet-control-layers label{display:block!important;font-size:12px!important;font-weight:400!important}.leaflet-control-layers input{min-height:0!important}\n''',encoding='utf-8')
+    (public/'geographic_maps.js').write_text(Path(__file__).with_name('geographic_maps.js').read_text(encoding='utf-8'),encoding='utf-8')
     print(f'Built shared navigation, homepage and {len(all_pages)} explorer pages.')
 
 if __name__=='__main__':

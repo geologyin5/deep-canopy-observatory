@@ -1,1 +1,1 @@
-{"source":"ECMWF ERA5 via Open-Meteo","units":"m\u00b3/m\u00b3","timezone":"America/Manaus","cell_count":80,"latest_date":"2026-12-07","years":[{"year":2026,"file":"daily_2026.json","first_date":"2026-01-01","last_date":"2026-12-07","days":341}]}
+{"source":"ECMWF ERA5 via Open-Meteo","units":"m\u00b3/m\u00b3","timezone":"America/Manaus","cell_count":80,"latest_date":"2026-12-08","years":[{"year":2026,"file":"daily_2026.json","first_date":"2026-01-01","last_date":"2026-12-08","days":342}]}

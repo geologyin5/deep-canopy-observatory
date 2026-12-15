@@ -5,6 +5,7 @@ import numpy as np
 import cdr_sensitivity as sensitivity
 import cdr_reference as reference_study
 import reference_rasters
+import cdr_landscape
 
 ROOT=Path('data/cdr'); CRS='EPSG:32620'; NODATA=-9999.0
 X0,Y0,X1,Y1=650985,-425715,884115,-217185
@@ -193,7 +194,8 @@ def run(mode,max_tiles):
     backfill=[t for t in plan if t['id'] in done and done[t['id']].get('sensitivity',{}).get('version')!=sensitivity.VERSION]
     reference_backfill=[t for t in plan if t['id'] in done and (done[t['id']].get('reference_study',{}).get('version')!=reference_study.VERSION or (mode=='region' and not done[t['id']].get('reference_study',{}).get('raster_digest'))) and t not in backfill]
     # Interleave new reconstruction tiles with backfill so the regional archive keeps growing.
-    old=backfill+reference_backfill
+    landscape_backfill=[t for t in plan if mode=='region' and t['id'] in done and t not in backfill and t not in reference_backfill and not cdr_landscape.completed(t,METHOD_ID)]
+    old=backfill+reference_backfill+landscape_backfill
     pending=[t for i in range(max(len(old),len(pending))) for t in ((old[i:i+1])+(pending[i:i+1]))]
     if pending:
         probe=dict(pending[0],w=2,h=2)
@@ -220,6 +222,11 @@ def run(mode,max_tiles):
                 export_rasters(t,m,ndvi,nbr,base/'rasters' if mode=='pilot' else Path('cdr-run-rasters'),annual=mode=='pilot')
                 done[t['id']]={'tile':t,'metrics':row,'sensitivity':sens,'reference_study':refs}
             save(checkpoint,state);processed+=1
+            if mode=='region':
+                try:
+                    cdr_landscape.process(t,m,YEARS,read_image,METHOD_ID)
+                except Exception as exc:
+                    print('Landscape extension pending:',safe_error(exc),flush=True)
             print(f'{t["id"]} completed: {row["eligible_pixels"]} eligible pixels',flush=True)
         except Exception as exc:
             print(f'{t["id"]}: failed: {safe_error(exc)}',flush=True)
@@ -228,10 +235,11 @@ def run(mode,max_tiles):
     publish(mode,plan,done)
     sensitivity.publish(base,mode,plan,done,METHOD_ID)
     reference_study.publish(base,plan,done,METHOD_ID)
+    if mode=='region':cdr_landscape.publish(METHOD_ID,plan,done)
     if mode=='pilot' and len(done)==len(plan) and not any(v['metrics']['eligible_pixels'] for v in done.values()):raise SystemExit('No eligible pilot pixels; inspect coverage before scaling up')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--mode',choices=['pilot','region','self-test'],default='pilot');p.add_argument('--max-tiles',type=int,default=2);args=p.parse_args();tests();sensitivity.tests(model,YEARS);reference_study.tests(model,YEARS)
+    p=argparse.ArgumentParser();p.add_argument('--mode',choices=['pilot','region','self-test'],default='pilot');p.add_argument('--max-tiles',type=int,default=2);args=p.parse_args();tests();sensitivity.tests(model,YEARS);reference_study.tests(model,YEARS);cdr_landscape.tests()
     if args.mode!='self-test':
         if not 1<=args.max_tiles<=4:raise SystemExit('max-tiles must be 1–4')
         run(args.mode,args.max_tiles)

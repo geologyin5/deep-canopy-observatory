@@ -50,7 +50,7 @@ jobs:
         run: |
           mkdir -p public/data
           git rev-parse HEAD > public/source-revision.txt
-          for page in index fires temperature drought hydrology soil-moisture vegetation landsat cdr sensitivity monitoring analysis trends cdr-environment regression spatial reports methods; do
+          for page in index fires temperature drought hydrology soil-moisture vegetation landsat cdr sensitivity monitoring analysis trends cdr-environment regression spatial reports methods downloads; do
             cp "$page.html" public/
           done
           cp -r data/regional public/data/
@@ -71,6 +71,8 @@ jobs:
         run: python .github/scripts/export_cdr_relationships.py public/data/cdr_relationships
       - name: Generate scientific monitoring reports
         run: python .github/scripts/generate_reports.py public/data
+      - name: Build data catalogue
+        run: python .github/scripts/build_catalogue.py public
       - name: Build shared observatory design and navigation
         run: python .github/scripts/build_observatory_ui.py public
       - name: Upload website

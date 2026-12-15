@@ -1,0 +1,346 @@
+{
+  "processed_pixels": 90000,
+  "eligible_pixels": 90000,
+  "eligible_km2": 81.0,
+  "mean_resistance": 0.999912962688655,
+  "fraction_ge_095": 1.0,
+  "area_lt_090_km2": 0.0,
+  "pearson_r_all_eligible": -0.0370561670546511,
+  "annual": [
+    {
+      "year": 1990,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9957056455015083,
+      "mean_D": 0.0032820668555730162,
+      "mean_C": 0.7720377275759643
+    },
+    {
+      "year": 1991,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.936754053937754,
+      "mean_D": 0.04840076437788813,
+      "mean_C": 0.7167612525322703
+    },
+    {
+      "year": 1992,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9120952409309924,
+      "mean_D": 0.06724939018135653,
+      "mean_C": 0.6978188316581646
+    },
+    {
+      "year": 1993,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9344465848045682,
+      "mean_D": 0.05011073220599964,
+      "mean_C": 0.7150808865454462
+    },
+    {
+      "year": 1994,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9755406802849887,
+      "mean_D": 0.01868798157552914,
+      "mean_C": 0.7484701020337476
+    },
+    {
+      "year": 1995,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9997171454485855,
+      "mean_D": 0.00021677604330910588,
+      "mean_C": 0.779712712880108
+    },
+    {
+      "year": 1996,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9988128519505239,
+      "mean_D": 0.0009083540412860415,
+      "mean_C": 0.7755979069357447
+    },
+    {
+      "year": 1997,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9999713666086452,
+      "mean_D": 2.189891706462256e-05,
+      "mean_C": 0.7880733962329229
+    },
+    {
+      "year": 1998,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.995973059249837,
+      "mean_D": 0.003080479166259609,
+      "mean_C": 0.7691170399717491
+    },
+    {
+      "year": 1999,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9865398729671807,
+      "mean_D": 0.010297154143025287,
+      "mean_C": 0.7569079354120626
+    },
+    {
+      "year": 2000,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9891351957758168,
+      "mean_D": 0.008305738078615423,
+      "mean_C": 0.7587405605512196
+    },
+    {
+      "year": 2001,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9937450571682703,
+      "mean_D": 0.004781294461747516,
+      "mean_C": 0.7645170339579052
+    },
+    {
+      "year": 2002,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9999141536109794,
+      "mean_D": 6.530055767960019e-05,
+      "mean_C": 0.79817459395104
+    },
+    {
+      "year": 2003,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.99907036124253,
+      "mean_D": 0.0007125646275116342,
+      "mean_C": 0.7823232437833151
+    },
+    {
+      "year": 2004,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9987184826041038,
+      "mean_D": 0.0009816812856440198,
+      "mean_C": 0.7759447127334276
+    },
+    {
+      "year": 2005,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.996550986749043,
+      "mean_D": 0.002632874334456217,
+      "mean_C": 0.7722484711314571
+    },
+    {
+      "year": 2006,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9992368121156872,
+      "mean_D": 0.0005824558608344311,
+      "mean_C": 0.785740948010683
+    },
+    {
+      "year": 2007,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9739100521194516,
+      "mean_D": 0.019947414652634526,
+      "mean_C": 0.7475479964472188
+    },
+    {
+      "year": 2008,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9964315929438549,
+      "mean_D": 0.002732288529527481,
+      "mean_C": 0.768434637232489
+    },
+    {
+      "year": 2009,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.996678073459636,
+      "mean_D": 0.0025414055642959538,
+      "mean_C": 0.7723591780587038
+    },
+    {
+      "year": 2010,
+      "valid_eligible_pixels": 89991,
+      "mean_R": 0.9832047300439518,
+      "mean_D": 0.01282659634309557,
+      "mean_C": 0.7633917320766282
+    },
+    {
+      "year": 2011,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9947768773835072,
+      "mean_D": 0.003994796081082883,
+      "mean_C": 0.7689837403023244
+    },
+    {
+      "year": 2012,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9992024993012067,
+      "mean_D": 0.0006094470631248422,
+      "mean_C": 0.7867944002068042
+    },
+    {
+      "year": 2013,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9999125115667321,
+      "mean_D": 6.682184869492501e-05,
+      "mean_C": 0.7968345473845799
+    },
+    {
+      "year": 2014,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9999923351974674,
+      "mean_D": 5.870765679412438e-06,
+      "mean_C": 0.8033088880958822
+    },
+    {
+      "year": 2015,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9999897625975875,
+      "mean_D": 7.793382157882069e-06,
+      "mean_C": 0.7994309019072852
+    },
+    {
+      "year": 2016,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9997959589859662,
+      "mean_D": 0.00015620413100829835,
+      "mean_C": 0.787987428062492
+    },
+    {
+      "year": 2017,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9999969911657018,
+      "mean_D": 2.3206840179584707e-06,
+      "mean_C": 0.8064275006310144
+    },
+    {
+      "year": 2018,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9997934985226049,
+      "mean_D": 0.00015831577071161184,
+      "mean_C": 0.7845493641859955
+    },
+    {
+      "year": 2019,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9999905571480677,
+      "mean_D": 7.295077812892415e-06,
+      "mean_C": 0.798408244340817
+    },
+    {
+      "year": 2020,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9997004678222425,
+      "mean_D": 0.00022995147519641455,
+      "mean_C": 0.8029277478649882
+    },
+    {
+      "year": 2021,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9998650109884352,
+      "mean_D": 0.00010361379903223786,
+      "mean_C": 0.7948608023517661
+    },
+    {
+      "year": 2022,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9999507785006907,
+      "mean_D": 3.778552361660535e-05,
+      "mean_C": 0.8048486300541295
+    },
+    {
+      "year": 2023,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9999705097645983,
+      "mean_D": 2.259858735181665e-05,
+      "mean_C": 0.8111753747047317
+    },
+    {
+      "year": 2024,
+      "valid_eligible_pixels": 90000,
+      "mean_R": 0.9999967188818437,
+      "mean_D": 2.5268974127592683e-06,
+      "mean_C": 0.805500664153364
+    }
+  ],
+  "mode": "region",
+  "complete": false,
+  "tiles_done": 1,
+  "tiles_total": 624,
+  "method_id": "e9446b9f4f95b0ba",
+  "method": {
+    "version": "cdr-reconstruction-v1",
+    "status": "exploratory reconstruction, not a validated reproduction",
+    "years": [
+      1990,
+      1991,
+      1992,
+      1993,
+      1994,
+      1995,
+      1996,
+      1997,
+      1998,
+      1999,
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "reference": [
+      1990,
+      2013
+    ],
+    "evaluation": [
+      2014,
+      2024
+    ],
+    "weights": [
+      0.6,
+      0.4
+    ],
+    "minimum_reference_years": 15,
+    "minimum_evaluation_years": 7,
+    "minimum_reference_condition": 0.5,
+    "water_frequency_max_exclusive": 0.9,
+    "water_method": "JRC/GSW1_4/MonthlyHistory, 1990\u20132013: water months divided by observed months; unknown frequency excluded. Source: EC JRC/Google; Pekel et al. Nature (2016), DOI 10.1038/nature20584. Original method unknown.",
+    "spectral_method": "USGS Landsat C2 T1 L2 LT05 LE07 LC08 LC09; scaled SR; QA_PIXEL fill, dilated cloud, cloud, shadow, snow, water, OLI cirrus excluded; QA_RADSAT=0; nonnegative inputs and positive denominators; annual median of paired scene indices; no sensor harmonization. Original preprocessing not confirmed.",
+    "grid": {
+      "crs": "EPSG:32620",
+      "resolution_m": 30,
+      "bounds": [
+        650985,
+        -425715,
+        884115,
+        -217185
+      ],
+      "tile_pixels": 300,
+      "footprint": "ArcGIS bounding rectangle only; original scene footprint unavailable"
+    },
+    "sources": [
+      "https://developers.google.com/earth-engine/guides/landsat",
+      "https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_MonthlyHistory"
+    ]
+  },
+  "poster_reported_results": {
+    "eligible_km2": 26891,
+    "mean_resistance": 0.9797,
+    "fraction_ge_095": 0.9037,
+    "area_lt_090_km2": 1508,
+    "pearson_r": 0.401
+  },
+  "comparison_status": "Not comparable as replication: unknown original inputs and footprint.",
+  "area_note": "Projected grid area: 900 m\u00b2 per pixel; not geodesic. Partial tiles are not a regional estimate.",
+  "correlation_note": "All eligible pixels, not poster sample of 100,000."
+}

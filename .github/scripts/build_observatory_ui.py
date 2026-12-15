@@ -103,6 +103,8 @@ def build(public):
     rendered={p:transform(source[p],p) for p in all_pages}
     rendered['index.html']=homepage()
     for p,html in rendered.items():
+        html = html.replace("Deep Canopy", "DeepCanopy")
+        html = html.replace("DEEP CANOPY", "DEEPCANOPY")
         (public/p).write_text(html,encoding='utf-8')
     (public/'observatory.css').write_text(CSS,encoding='utf-8')
     print(f'Built shared navigation, homepage and {len(all_pages)} explorer pages.')

@@ -36,6 +36,7 @@ jobs:
         run: pip install earthengine-api numpy rasterio requests openpyxl
       - name: Run CDR mathematics and Landsat reconstruction
         env:
+          GH_TOKEN: ${{ github.token }}
           GEE_CREDENTIALS: ${{ secrets.GEE_CREDENTIALS }}
           MODE: ${{ inputs.mode || 'region' }}
           MAX_TILES: ${{ inputs.max_tiles || '4' }}

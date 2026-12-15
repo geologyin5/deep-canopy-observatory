@@ -49,7 +49,7 @@ jobs:
       - name: Prepare website
         run: |
           mkdir -p public/data
-          for page in index fires temperature drought hydrology soil-moisture vegetation landsat cdr sensitivity monitoring analysis trends cdr-environment regression; do
+            for page in index fires temperature drought hydrology soil-moisture vegetation landsat cdr sensitivity monitoring analysis trends cdr-environment regression spatial; do
             cp "$page.html" public/
           done
           cp -r data/regional public/data/

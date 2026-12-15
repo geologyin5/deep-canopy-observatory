@@ -33,6 +33,7 @@ GROUPS = [
         ('reports.html','Scientific reports','Monthly environmental monitoring bulletins and archive status.','Automated reports','17'),
         ('methods.html','Scientific documentation','Research methodology, data provenance, reproducibility and citations.','Documentation','18'),
         ('downloads.html','Data catalogue','Download environmental archives, GIS layers and CDR raster products.','Data access','19'),
+        ('support.html','Support open science','Support independent research and meet our contributors.','Sponsorship','20'),
     ]),
 ]
 MARK = '''<svg class="dc-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="12" fill="#d4e8a9"/><path d="M12 32C10 18 22 11 36 12c0 15-7 24-18 23M13 35 31 17M20 28v-9M25 23h8" fill="none" stroke="#17483a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'''
@@ -51,6 +52,7 @@ def nav(current):
         for file,title,*_ in pages:
             h.append(f'<a href="{file}"'+(' aria-current="page"' if current==file else '')+f'>{escape(title)}</a>')
         h.append('</div></details>')
+    h.append('<a href="support.html"'+(' aria-current="page"' if current=='support.html' else '')+'>Support</a>')
     h.append('<a class="dc-studio" href="https://deepcanopystudio.com/">Studio ↗</a></nav></div></div>')
     return ''.join(h)
 

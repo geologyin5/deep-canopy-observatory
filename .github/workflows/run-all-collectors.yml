@@ -1,0 +1,97 @@
+name: Run All Data Collectors
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: observatory-collector-launcher
+  cancel-in-progress: false
+
+jobs:
+  launch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Dispatch existing collection workflows once
+        shell: bash
+        run: |
+          set -uo pipefail
+          # Match the existing collector names, not the launcher or publishing job.
+          # Each collector retains its own limits, checkpoints and concurrency.
+          names=(
+            'Regional Amazon Rainfall Archive'
+            'Historical Rainfall Backfill'
+            'Amazon Thermal Anomaly Archive'
+            'Historical Thermal Anomaly Backfill'
+            'Regional Amazon Temperature Archive'
+            'Amazon River Stage Archive'
+            'Regional Amazon Soil Moisture Archive'
+            'Regional Amazon Vegetation Archive'
+            'Regional Amazon Landsat Archive'
+            'Regional Amazon Earth Observation Archive'
+            'Regional Amazon CDR Reconstruction'
+            'Contemporary Amazon CDR Monitoring'
+          )
+          if ! workflows=$(gh api --paginate "repos/$GH_REPO/actions/workflows?per_page=100" --jq '.workflows[] | [.name, (.id|tostring), .state] | @tsv'); then
+            echo "::error::Could not discover repository workflows"
+            exit 1
+          fi
+          {
+            echo '## Observatory collection dispatch'
+            echo ''
+            echo '| Collector | Dispatch result |'
+            echo '|---|---|'
+          } >> "$GITHUB_STEP_SUMMARY"
+          failed=0
+          for name in "${names[@]}"; do
+            id=$(printf '%s\n' "$workflows" | awk -F '\t' -v name="$name" '$1==name && $3=="active" {print $2}')
+            if [[ ! "$id" =~ ^[0-9]+$ ]]; then
+              echo "::error::Missing or ambiguous active workflow: $name"
+              echo "| $name | Not dispatched: missing or ambiguous active workflow |" >> "$GITHUB_STEP_SUMMARY"
+              failed=1
+              continue
+            fi
+            if ! active=$(gh api "repos/$GH_REPO/actions/workflows/$id/runs?branch=main&per_page=100" --jq '[.workflow_runs[] | select(.status != "completed")] | length'); then
+              echo "::error::Could not check active runs for $name"
+              echo "| $name | Not dispatched: status check failed |" >> "$GITHUB_STEP_SUMMARY"
+              failed=1
+              continue
+            fi
+            if [[ "$active" != '0' ]]; then
+              echo "Skipping $name: $active active run(s)"
+              echo "| $name | Skipped: already active |" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            args=()
+            case "$name" in
+              'Regional Amazon CDR Reconstruction')
+                args=(-f mode=region -f max_tiles=2)
+                ;;
+              'Contemporary Amazon CDR Monitoring')
+                args=(-f period=auto -f max_tiles=1)
+                ;;
+              'Regional Amazon Earth Observation Archive')
+                args=(-f product=all -f limit=2)
+                ;;
+            esac
+            if gh workflow run "$id" --ref main "${args[@]}"; then
+              echo "Dispatched $name"
+              echo "| $name | Dispatch accepted |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::Dispatch failed for $name"
+              echo "| $name | Dispatch failed |" >> "$GITHUB_STEP_SUMMARY"
+              failed=1
+            fi
+            sleep 2
+          done
+          echo '' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Dispatch accepted means GitHub accepted the request, not that collection succeeded. Child workflows run independently; successful collectors trigger the normal website publishing workflow. See Actions for individual run results.' >> "$GITHUB_STEP_SUMMARY"
+          exit "$failed"

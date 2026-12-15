@@ -68,6 +68,8 @@ jobs:
         run: python .github/scripts/generate_drought.py public/data/drought
       - name: Generate CDR environmental analysis data
         run: python .github/scripts/export_cdr_relationships.py public/data/cdr_relationships
+      - name: Generate scientific monitoring reports
+        run: python .github/scripts/generate_reports.py public/data
       - name: Build shared observatory design and navigation
         run: python .github/scripts/build_observatory_ui.py public
       - name: Upload website

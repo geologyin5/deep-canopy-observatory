@@ -10,7 +10,8 @@ from openpyxl import Workbook
 
 ROOT=Path('data/hydrology')
 BASE='https://telemetriaws1.ana.gov.br/ServiceANA.asmx/'
-STATIONS=[('14990000','Manaus','Rio Negro'),('14900050','Novo Airão','Rio Negro'),('14100000','Manacapuru','Rio Solimões'),('14910000','Paricatuba','Rio Negro'),('14941000','Rio Cuieiras','Rio Cuieiras'),('14840000','Moura','Rio Negro'),('14480000','Barcelos','Rio Negro'),('14050000','Anamã','Rio Solimões')]
+# Barcelos (14480000) retired from future collection; existing archives are preserved.
+STATIONS=[('14990000','Manaus','Rio Negro'),('14900050','Novo Airão','Rio Negro'),('14100000','Manacapuru','Rio Solimões'),('14910000','Paricatuba','Rio Negro'),('14941000','Rio Cuieiras','Rio Cuieiras'),('14840000','Moura','Rio Negro'),('14050000','Anamã','Rio Solimões')]
 FIELDS=['station_code','date','time_provider','stage_cm','stage_m','consistency','daily_mean','quality_flag','measurement_type','inserted_provider']
 TFIELDS=['station_code','timestamp_provider','stage_cm','stage_m']
 TODAY=datetime.now(ZoneInfo('America/Manaus')).date()

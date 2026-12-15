@@ -49,19 +49,9 @@ jobs:
       - name: Prepare website
         run: |
           mkdir -p public/data
-          cp index.html public/
-          cp fires.html public/
-          cp temperature.html public/
-          cp drought.html public/
-          cp hydrology.html public/
-          cp soil-moisture.html public/
-          cp vegetation.html public/
-          cp landsat.html public/
-          cp cdr.html public/
-          cp sensitivity.html public/
-          cp monitoring.html public/
-          cp analysis.html public/
-           cp trends.html public/
+          for page in index fires temperature drought hydrology soil-moisture vegetation landsat cdr sensitivity monitoring analysis trends cdr-environment; do
+            cp "$page.html" public/
+          done
           cp -r data/regional public/data/
           for dataset in fires temperature hydrology soil_moisture vegetation landsat cdr; do
             if [ -d "data/$dataset" ]; then
@@ -78,6 +68,8 @@ jobs:
         run: python .github/scripts/generate_drought.py public/data/drought
       - name: Generate CDR environmental analysis data
         run: python .github/scripts/export_cdr_relationships.py public/data/cdr_relationships
+      - name: Build shared observatory design and navigation
+        run: python .github/scripts/build_observatory_ui.py public
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
         with:

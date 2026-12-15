@@ -86,7 +86,7 @@ def publish(base, plan, done, method_id):
     result=dict(method_id=method_id,version=VERSION,windows=WINDOWS,evaluation=EVALUATION,tiles_analyzed=len(tiles),tiles_total=len(plan),
                 tiles_cdr_completed=len(done),common_pixels=n,baseline_eligible=sum(t['baseline_eligible'] for t in tiles.values()),
                 complete=len(tiles)==len(plan),comparison_note='All four windows share the intersection of eligible pixels. Original water screening, weights and evaluation observation requirement held fixed; reference minimum observations differ by window. Means over 2014–2024 are pixel-weighted temporal means; annual means use valid common-support pixel-years. Annual values within or before a reference window are retrospective diagnostics, not prospective event assessments.',
-                results=combine(list(tiles.values())),tiles={k:dict(common_pixels=t['common_pixels'],baseline_eligible=t['baseline_eligible'],results=combine([t])) for k,t in tiles.items()})
+                results=combine(list(tiles.values())),tiles={k:dict(common_pixels=t['common_pixels'],baseline_eligible=t['baseline_eligible'],raster_url=t.get('raster_url'),raster_digest=t.get('raster_digest'),results=combine([t])) for k,t in tiles.items()})
     path=base/'reference-study.json';tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(result,allow_nan=False,separators=(',',':')),encoding='utf-8');tmp.replace(path)
     print('Reference-duration study: '+str(len(tiles))+'/'+str(len(plan))+' tiles, '+str(n)+' common pixels',flush=True)
 

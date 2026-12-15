@@ -23,6 +23,7 @@ GROUPS = [
         ('cdr.html','CDR framework & methodology','Scientific foundations, original research methods and results.','Original research','09'),
         ('cdr-explorer.html','Historical CDR explorer','Live experimental reconstruction, tile coverage, annual resistance and data downloads.','1990–2024','09B'),
         ('cdr-spatial.html','CDR spatial explorer','Geographic coverage, native 30 m raster comparison and pixel-level CDR calculations.','Geographic maps','09C'),
+        ('cdr-atlas.html','Condition–resistance atlas','Bivariate canopy condition and resistance classification, native pixel maps and class statistics.','2024 · paired pixels','09D'),
         ('sensitivity.html','Sensitivity analysis','Explore how methodological choices affect resistance and eligibility.','15 scenarios','10'),
         ('monitoring.html','Contemporary CDR','Quarterly and annual monitoring using the frozen historical reference.','2025 onward','11'),
     ]),

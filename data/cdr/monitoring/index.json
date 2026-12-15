@@ -11,6 +11,14 @@
       "complete": false
     },
     {
+      "period": "2025-Q4",
+      "start": "2025-10-01",
+      "end_exclusive": "2026-01-01",
+      "tiles_done": 4,
+      "tiles_total": 624,
+      "complete": false
+    },
+    {
       "period": "2026-Q1",
       "start": "2026-01-01",
       "end_exclusive": "2026-04-01",

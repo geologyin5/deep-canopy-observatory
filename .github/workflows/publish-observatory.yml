@@ -9,7 +9,6 @@ on:
       - '.github/scripts/build_observatory_ui.py'
       - '.github/scripts/build_cdr_spatial.py'
       - '.github/scripts/build_reference_cache.py'
-      - '.github/scripts/build_landscape_cache.py'
       - '.github/scripts/export_spatial_sensitivity.py'
       - '.github/scripts/cdr_reference_data.js'
       - '.github/workflows/publish-observatory.yml'
@@ -96,10 +95,6 @@ jobs:
         run: |
           python .github/scripts/export_spatial_sensitivity.py --self-test
           python .github/scripts/export_spatial_sensitivity.py public/data/cdr/spatial/sensitivity.json
-      - name: Build native landscape raster browser cache
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python .github/scripts/build_landscape_cache.py
       - name: Build data catalogue
         run: python .github/scripts/build_catalogue.py public
       - name: Build shared observatory design and navigation

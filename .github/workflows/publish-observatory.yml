@@ -76,6 +76,8 @@ jobs:
           fi
       - name: Generate drought analysis
         run: python .github/scripts/generate_drought.py public/data/drought
+      - name: Generate CDR environmental analysis data
+        run: python .github/scripts/export_cdr_relationships.py public/data/cdr_relationships
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
         with:

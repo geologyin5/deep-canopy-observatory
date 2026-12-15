@@ -2,6 +2,12 @@ name: Publish Observatory
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '*.html'
+      - '.github/scripts/build_observatory_ui.py'
+      - '.github/workflows/publish-observatory.yml'
   workflow_run:
     workflows:
       - Regional Amazon Rainfall Archive
@@ -29,7 +35,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -50,7 +56,7 @@ jobs:
         run: |
           mkdir -p public/data
           git rev-parse HEAD > public/source-revision.txt
-          for page in index fires temperature drought hydrology soil-moisture vegetation landsat cdr sensitivity monitoring analysis trends cdr-environment regression spatial reports methods downloads support; do
+          for page in index fires temperature drought hydrology soil-moisture vegetation landsat cdr cdr-explorer sensitivity monitoring analysis trends cdr-environment regression spatial reports methods downloads support; do
             cp "$page.html" public/
           done
           cp -r data/regional public/data/

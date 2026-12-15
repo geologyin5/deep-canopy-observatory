@@ -25,6 +25,7 @@ GROUPS = [
         ('cdr-spatial.html','CDR spatial explorer','Geographic coverage, native 30 m raster comparison and pixel-level CDR calculations.','Geographic maps','09C'),
         ('cdr-atlas.html','Condition–resistance atlas','Bivariate canopy condition and resistance classification, native pixel maps and class statistics.','Annual & quarterly · paired pixels','09D'),
         ('cdr-temporal.html','CDR temporal dynamics','Reference strategies, interval deficits, persistence and temporal variability.','Historical & monitoring','09E'),
+        ('cdr-spatial-sensitivity.html','CDR spatial sensitivity','Geographic comparison of reference, weighting and eligibility choices.','Tile diagnostics','09F'),
         ('sensitivity.html','Sensitivity analysis','Explore how methodological choices affect resistance and eligibility.','15 scenarios','10'),
         ('monitoring.html','Contemporary CDR','Quarterly and annual monitoring using the frozen historical reference.','2025 onward','11'),
     ]),
@@ -138,7 +139,7 @@ def geographic_upgrade(source, target):
 
 
 # Reference-duration results are explicitly separate from the original products.
-REFERENCE_PAGES={'cdr-temporal.html','cdr.html','cdr-explorer.html','cdr-spatial.html','cdr-atlas.html','sensitivity.html','monitoring.html','analysis.html','trends.html','cdr-environment.html','regression.html','spatial.html','reports.html','methods.html','downloads.html'}
+REFERENCE_PAGES={'cdr-spatial-sensitivity.html','cdr-temporal.html','cdr.html','cdr-explorer.html','cdr-spatial.html','cdr-atlas.html','sensitivity.html','monitoring.html','analysis.html','trends.html','cdr-environment.html','regression.html','spatial.html','reports.html','methods.html','downloads.html'}
 REFERENCE_PANEL='''<section id="dc-reference-study" class="dc-reference-study"><h2>Reference-period sensitivity</h2><p>Compare the 5-, 10-, 15- and 24-year reference windows on the same historical observations. The original 1990–2013 products remain available. On reference-enabled tools, the analytical selector switches to the separately computed matched-support products; this panel provides the comparison diagnostics. Unavailable products are not substituted with fixed-reference results.</p><p class="dc-ref-status" role="status">Loading reference-duration archive…</p><div class="dc-ref-output"></div><p><a href="sensitivity.html">Full sensitivity analysis</a> · <a href="cdr.html">CDR methodology</a></p></section><script src="reference_study.js" defer></script>'''
 def reference_panel(source,target):
     if target not in REFERENCE_PAGES: return source

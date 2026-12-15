@@ -141,7 +141,9 @@ REFERENCE_PAGES={'cdr.html','cdr-explorer.html','cdr-spatial.html','cdr-atlas.ht
 REFERENCE_PANEL='''<section id="dc-reference-study" class="dc-reference-study"><h2>Reference-period sensitivity</h2><p>Compare the 5-, 10-, 15- and 24-year reference windows on the same historical observations. The primary CDR products retain the published 1990–2013 reference; alternate-reference results below are a separate experimental comparison, not a replacement or a recalculation of other charts, rasters, regressions or quarterly monitoring on this page.</p><p class="dc-ref-status" role="status">Loading reference-duration archive…</p><div class="dc-ref-output"></div><p><a href="sensitivity.html">Full sensitivity analysis</a> · <a href="cdr.html">CDR methodology</a></p></section><script src="reference_study.js" defer></script>'''
 def reference_panel(source,target):
     if target not in REFERENCE_PAGES: return source
-    return source.replace('</main>',REFERENCE_PANEL+'</main>',1)
+    # Provide a visible entry point without moving or changing primary charts.
+    jump='<div class="dc-reference-jump" style="padding:12px 16px;margin:12px 0;border:1px solid #dbe4de;border-radius:8px;background:#fff"><strong>Reference-period sensitivity</strong> · <a href="#dc-reference-study">Compare reference windows ↓</a><br><small>Original charts and maps use the fixed 1990–2013 reference. Alternate-reference calculations are shown separately.</small></div>'
+    return source.replace('<main>','<main>'+jump,1).replace('</main>',REFERENCE_PANEL+'</main>',1)
 
 def build(public):
     public=Path(public)

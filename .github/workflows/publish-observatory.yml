@@ -14,6 +14,7 @@ on:
       - Regional Amazon Vegetation Archive
       - Regional Amazon Landsat Archive
       - Regional Amazon CDR Reconstruction
+      - Contemporary Amazon CDR Monitoring
     types: [completed]
     branches: [main]
 
@@ -58,6 +59,7 @@ jobs:
           cp landsat.html public/
           cp cdr.html public/
           cp sensitivity.html public/
+          cp monitoring.html public/
           cp -r data/regional public/data/
           for dataset in fires temperature hydrology soil_moisture vegetation landsat cdr; do
             if [ -d "data/$dataset" ]; then
@@ -65,7 +67,11 @@ jobs:
             fi
           done
           rm -rf public/data/landsat/work
-          rm -f public/data/cdr/pilot/checkpoint.json public/data/cdr/region/checkpoint.json
+          rm -rf public/data/cdr/pilot
+          rm -f public/data/cdr/region/checkpoint.json
+          if [ -d public/data/cdr/monitoring ]; then
+            find public/data/cdr/monitoring -name checkpoint.json -type f -delete
+          fi
       - name: Generate drought analysis
         run: python .github/scripts/generate_drought.py public/data/drought
       - name: Upload website

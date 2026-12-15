@@ -67,7 +67,7 @@ def build(public):
             if url!=expected or not re.fullmatch(r'sha256:[0-9a-f]{64}',digest): continue
             entries.append(dict(dataset='Contemporary CDR',name=f'{period} · {tile} monitoring raster',period=period,format='GEOTIFF',url=url,bytes=None,kind='release_asset',digest=digest))
     entries.sort(key=lambda x:(x['dataset'],x['period'],x['name']))
-    result=dict(schema_version=1,generated_utc=datetime.now(timezone.utc).isoformat(),source_revision=revision,entries=entries,historical_release=release)
+    result=dict(schema_version=1,site_url='https://observatory.deepcanopystudio.com/',generated_utc=datetime.now(timezone.utc).isoformat(),source_revision=revision,entries=entries,historical_release=release)
     out=data/'catalogue';out.mkdir(exist_ok=True)
     (out/'index.json').write_text(json.dumps(result,ensure_ascii=False,allow_nan=False,separators=(',',':')),encoding='utf-8')
     print(f'Catalogue: {len(entries)} public file/recorded raster links; no external API requests.')

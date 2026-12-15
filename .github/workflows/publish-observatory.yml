@@ -13,6 +13,7 @@ on:
       - Regional Amazon Soil Moisture Archive
       - Regional Amazon Vegetation Archive
       - Regional Amazon Landsat Archive
+      - Regional Amazon CDR Reconstruction
     types: [completed]
     branches: [main]
 
@@ -37,17 +38,13 @@ jobs:
         uses: actions/checkout@v6
         with:
           ref: main
-
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-
       - name: Install drought analysis dependencies
         run: pip install numpy==2.2.6 scipy==1.15.3
-
       - name: Prepare website
         run: |
           mkdir -p public/data
@@ -61,21 +58,19 @@ jobs:
           cp landsat.html public/
           cp cdr.html public/
           cp -r data/regional public/data/
-          for dataset in fires temperature hydrology soil_moisture vegetation landsat; do
+          for dataset in fires temperature hydrology soil_moisture vegetation landsat cdr; do
             if [ -d "data/$dataset" ]; then
               cp -r "data/$dataset" public/data/
             fi
           done
           rm -rf public/data/landsat/work
-
+          rm -f public/data/cdr/pilot/checkpoint.json public/data/cdr/region/checkpoint.json
       - name: Generate drought analysis
         run: python .github/scripts/generate_drought.py public/data/drought
-
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
         with:
           path: public
-
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4

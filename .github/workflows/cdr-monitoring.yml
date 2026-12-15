@@ -38,7 +38,7 @@ jobs:
         env:
           GEE_CREDENTIALS: ${{ secrets.GEE_CREDENTIALS }}
           MODE: ${{ inputs.mode || 'region' }}
-          MAX_TILES: ${{ inputs.max_tiles || '1' }}
+          MAX_TILES: ${{ inputs.max_tiles || '4' }}
         run: python .github/scripts/calculate_cdr.py --mode "$MODE" --max-tiles "$MAX_TILES"
       - name: Upload raster output from this regional run
         if: success() && hashFiles('cdr-run-rasters/*.tif') != ''

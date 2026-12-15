@@ -8,6 +8,8 @@ on:
       - '*.html'
       - '.github/scripts/build_observatory_ui.py'
       - '.github/scripts/build_cdr_spatial.py'
+      - '.github/scripts/build_reference_cache.py'
+      - '.github/scripts/cdr_reference_data.js'
       - '.github/workflows/publish-observatory.yml'
   workflow_run:
     workflows:
@@ -82,6 +84,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python .github/scripts/build_cdr_spatial.py public
+      - name: Build verified reference raster browser cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python .github/scripts/build_reference_cache.py --self-test
+          python .github/scripts/build_reference_cache.py public
       - name: Build data catalogue
         run: python .github/scripts/build_catalogue.py public
       - name: Build shared observatory design and navigation

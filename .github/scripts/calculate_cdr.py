@@ -3,6 +3,7 @@ import argparse, csv, hashlib, json, math, os, re
 from pathlib import Path
 import numpy as np
 import cdr_sensitivity as sensitivity
+import cdr_reference as reference_study
 
 ROOT=Path('data/cdr'); CRS='EPSG:32620'; NODATA=-9999.0
 X0,Y0,X1,Y1=650985,-425715,884115,-217185
@@ -189,7 +190,10 @@ def run(mode,max_tiles):
     done=state['tiles'];pending=[t for t in plan if t['id'] not in done];processed=0
     # Backfill sensitivity for previously finished tiles without altering their original metrics.
     backfill=[t for t in plan if t['id'] in done and done[t['id']].get('sensitivity',{}).get('version')!=sensitivity.VERSION]
-    pending=backfill+pending
+    reference_backfill=[t for t in plan if t['id'] in done and done[t['id']].get('reference_study',{}).get('version')!=reference_study.VERSION and t not in backfill]
+    # Interleave new reconstruction tiles with backfill so the regional archive keeps growing.
+    old=backfill+reference_backfill
+    pending=[t for i in range(max(len(old),len(pending))) for t in ((old[i:i+1])+(pending[i:i+1]))]
     if pending:
         probe=dict(pending[0],w=2,h=2)
         try:
@@ -202,14 +206,16 @@ def run(mode,max_tiles):
         try:
             ndvi,nbr,water=download(t);m=model(ndvi,nbr,water);row=metrics(m)
             sens=sensitivity.evaluate(ndvi,nbr,water,YEARS,m)
+            refs=reference_study.evaluate(m,YEARS)
             if t['id'] in done:
                 old=done[t['id']]['metrics']
                 if old['eligible_pixels']!=row['eligible_pixels'] or not math.isclose(old['sum_R'],row['sum_R'],rel_tol=1e-8,abs_tol=1e-7):
                     raise ValueError('Previously archived tile differs from newly retrieved baseline; investigate source drift before sensitivity backfill')
                 done[t['id']]['sensitivity']=sens
+                done[t['id']]['reference_study']=refs
             else:
                 export_rasters(t,m,ndvi,nbr,base/'rasters' if mode=='pilot' else Path('cdr-run-rasters'),annual=mode=='pilot')
-                done[t['id']]={'tile':t,'metrics':row,'sensitivity':sens}
+                done[t['id']]={'tile':t,'metrics':row,'sensitivity':sens,'reference_study':refs}
             save(checkpoint,state);processed+=1
             print(f'{t["id"]} completed: {row["eligible_pixels"]} eligible pixels',flush=True)
         except Exception as exc:
@@ -218,10 +224,11 @@ def run(mode,max_tiles):
             break
     publish(mode,plan,done)
     sensitivity.publish(base,mode,plan,done,METHOD_ID)
+    reference_study.publish(base,plan,done,METHOD_ID)
     if mode=='pilot' and len(done)==len(plan) and not any(v['metrics']['eligible_pixels'] for v in done.values()):raise SystemExit('No eligible pilot pixels; inspect coverage before scaling up')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--mode',choices=['pilot','region','self-test'],default='pilot');p.add_argument('--max-tiles',type=int,default=2);args=p.parse_args();tests();sensitivity.tests(model,YEARS)
+    p=argparse.ArgumentParser();p.add_argument('--mode',choices=['pilot','region','self-test'],default='pilot');p.add_argument('--max-tiles',type=int,default=2);args=p.parse_args();tests();sensitivity.tests(model,YEARS);reference_study.tests(model,YEARS)
     if args.mode!='self-test':
         if not 1<=args.max_tiles<=4:raise SystemExit('max-tiles must be 1–4')
         run(args.mode,args.max_tiles)

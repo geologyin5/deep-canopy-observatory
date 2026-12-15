@@ -20,7 +20,8 @@ GROUPS = [
         ('landsat.html','Landsat spectral','Annual NDVI and NBR cell summaries.','Landsat · 30 m source','08'),
     ]),
     ('CDR research', [
-        ('cdr.html','CDR framework','Original research, mathematical methods and experimental reconstruction.','1990–2024','09'),
+        ('cdr.html','CDR framework & methodology','Scientific foundations, original research methods and results.','Original research','09'),
+        ('cdr-explorer.html','Historical CDR explorer','Live experimental reconstruction, tile coverage, annual resistance and data downloads.','1990–2024','09B'),
         ('sensitivity.html','Sensitivity analysis','Explore how methodological choices affect resistance and eligibility.','15 scenarios','10'),
         ('monitoring.html','Contemporary CDR','Quarterly and annual monitoring using the frozen historical reference.','2025 onward','11'),
     ]),

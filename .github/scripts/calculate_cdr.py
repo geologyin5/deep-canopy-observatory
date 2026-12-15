@@ -181,6 +181,8 @@ def run(mode,max_tiles):
     try:
         info=json.loads(os.environ['GEE_CREDENTIALS']);creds=service_account.Credentials.from_service_account_info(info,scopes=['https://www.googleapis.com/auth/earthengine','https://www.googleapis.com/auth/cloud-platform']);ee.Initialize(creds,project=info['project_id'])
     except Exception:raise SystemExit('Earth Engine initialization failed; check secret and permissions') from None
+    native_only=mode=='landscape-native'
+    if native_only:mode='region'
     plan=pilot_tiles() if mode=='pilot' else tiles();base=ROOT/mode;checkpoint=base/'checkpoint.json'
     if mode=='region':
         p=ROOT/'pilot'/'summary.json'
@@ -189,7 +191,12 @@ def run(mode,max_tiles):
         if not pilot['complete'] or not pilot['eligible_pixels'] or pilot['method_id']!=METHOD_ID:raise SystemExit('Complete eligible pilot with matching method first')
     state=json.loads(checkpoint.read_text()) if checkpoint.exists() else {'method_id':METHOD_ID,'tiles':{}}
     if state['method_id']!=METHOD_ID:raise ValueError('Method changed; use new archive rather than mixing results')
-    done=state['tiles'];pending=[t for t in plan if t['id'] not in done];processed=0
+    done=state['tiles']
+    if native_only:
+        cdr_landscape.backfill_native(METHOD_ID,done,YEARS,read_image,max_tiles)
+        cdr_landscape.publish_native(METHOD_ID,plan,done)
+        return
+    pending=[t for t in plan if t['id'] not in done];processed=0
     # Backfill sensitivity for previously finished tiles without altering their original metrics.
     backfill=[t for t in plan if t['id'] in done and done[t['id']].get('sensitivity',{}).get('version')!=sensitivity.VERSION]
     reference_backfill=[t for t in plan if t['id'] in done and (done[t['id']].get('reference_study',{}).get('version')!=reference_study.VERSION or (mode=='region' and not done[t['id']].get('reference_study',{}).get('raster_digest'))) and t not in backfill]
@@ -235,11 +242,14 @@ def run(mode,max_tiles):
     publish(mode,plan,done)
     sensitivity.publish(base,mode,plan,done,METHOD_ID)
     reference_study.publish(base,plan,done,METHOD_ID)
-    if mode=='region':cdr_landscape.publish(METHOD_ID,plan,done)
+    if mode=='region':
+        cdr_landscape.backfill_native(METHOD_ID,done,YEARS,read_image,2)
+        cdr_landscape.publish(METHOD_ID,plan,done)
+        cdr_landscape.publish_native(METHOD_ID,plan,done)
     if mode=='pilot' and len(done)==len(plan) and not any(v['metrics']['eligible_pixels'] for v in done.values()):raise SystemExit('No eligible pilot pixels; inspect coverage before scaling up')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--mode',choices=['pilot','region','self-test'],default='pilot');p.add_argument('--max-tiles',type=int,default=2);args=p.parse_args();tests();sensitivity.tests(model,YEARS);reference_study.tests(model,YEARS);cdr_landscape.tests()
+    p=argparse.ArgumentParser();p.add_argument('--mode',choices=['pilot','region','landscape-native','self-test'],default='pilot');p.add_argument('--max-tiles',type=int,default=2);args=p.parse_args();tests();sensitivity.tests(model,YEARS);reference_study.tests(model,YEARS);cdr_landscape.tests()
     if args.mode!='self-test':
         if not 1<=args.max_tiles<=4:raise SystemExit('max-tiles must be 1–4')
         run(args.mode,args.max_tiles)

@@ -30,7 +30,10 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: pip install earthengine-api numpy rasterio requests openpyxl
+      - name: Install scientific dependencies
+        run: pip install earthengine-api numpy scipy rasterio requests openpyxl
+      - name: Verify shared CDR imports
+        run: python -c "import sys; sys.path.insert(0, '.github/scripts'); import monitor_cdr"
       - name: Calculate contemporary CDR
         env:
           GH_TOKEN: ${{ github.token }}

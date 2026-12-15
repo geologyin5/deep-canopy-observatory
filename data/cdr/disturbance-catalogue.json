@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "reviewed": "2026-12-15",
+  "note": "Dates are calendar-month analytical bounds, not exact event durations. No event implies verified canopy damage in a tile.",
+  "events": [
+    {
+      "id": "enso-1997-1998",
+      "title": "1997–1998 El Niño drought",
+      "start": "1997-01",
+      "end": "1998-12",
+      "kind": "drought",
+      "scope": "Amazon basin; regional context",
+      "note": "Literature documents drought during this ENSO event. Calendar-year bounds are analytical windows, not exact onset or end dates. Local exposure requires spatial precipitation evidence.",
+      "refs": [
+        {
+          "label": "Climate diagnostics of three major drought events in the Amazon and illustrations of their seasonal precipitation predictions.",
+          "url": "https://doi.org/10.1002/met.1324"
+        }
+      ]
+    },
+    {
+      "id": "windthrow-2005",
+      "title": "January 2005 Manaus-region windthrow",
+      "start": "2005-01",
+      "end": "2005-01",
+      "kind": "windthrow",
+      "scope": "Manaus region; mapped patches in published study",
+      "note": "Documented storm-driven mortality. The published disturbance footprint is not yet ingested; overlap with CDR tiles is unverified.",
+      "refs": [
+        {
+          "label": "Negrón-Juárez et al. (2010). Widespread Amazon forest tree mortality from a single cross-basin squall line event. Geophysical Research Letters.",
+          "url": "https://doi.org/10.1029/2010GL043733"
+        },
+        {
+          "label": "NASA ORNL DAAC. LBA-ECO CD-34 Landsat Fractional Land Cover Analysis, Manaus, Brazil: 2004–2005.",
+          "url": "https://data.nasa.gov/dataset/lba-eco-cd-34-landsat-fractional-land-cover-analysis-manaus-brazil-2004-2005-fa2fa"
+        }
+      ]
+    },
+    {
+      "id": "drought-2005",
+      "title": "2005 Amazon drought",
+      "start": "2005-01",
+      "end": "2005-12",
+      "kind": "drought",
+      "scope": "Mainly western and southwestern Amazonia",
+      "note": "Hydrological impacts reached central Amazon waterways, but the rainfall deficit was concentrated outside much of central Amazonia. Do not assume local meteorological exposure.",
+      "refs": [
+        {
+          "label": "Marengo et al. (2008). The Drought of Amazonia in 2005. Journal of Climate.",
+          "url": "https://doi.org/10.1175/2007JCLI1600.1"
+        },
+        {
+          "label": "Lewis et al. (2011). The 2010 Amazon drought. Science 331, 554.",
+          "url": "https://doi.org/10.1126/science.1200807"
+        }
+      ]
+    },
+    {
+      "id": "flood-2009",
+      "title": "2009 extreme Rio Negro flood",
+      "start": "2009-01",
+      "end": "2009-12",
+      "kind": "flood",
+      "scope": "Manaus river-stage record",
+      "note": "Documented high water at Manaus; gauge stage does not establish forest-pixel inundation.",
+      "refs": [
+        {
+          "label": "Barichivich et al. (2018). Recent intensification of Amazon flooding extremes driven by strengthened Walker circulation. Science Advances 4, eaat8785.",
+          "url": "https://doi.org/10.1126/sciadv.aat8785"
+        },
+        {
+          "label": "Long-term variability, extremes and changes in temperature and hydrometeorology in the Amazon region: A review (2024). Acta Amazonica.",
+          "url": "https://www.scielo.br/scielo.php?lng=en&pid=S0044-59672024001001300&script=sci_arttext&tlng=en"
+        }
+      ]
+    },
+    {
+      "id": "drought-2010",
+      "title": "2010 Amazon drought",
+      "start": "2010-01",
+      "end": "2010-12",
+      "kind": "drought",
+      "scope": "Amazon basin; low water at Manaus",
+      "note": "Published rainfall deficits were spatially heterogeneous; local exposure must be checked.",
+      "refs": [
+        {
+          "label": "Lewis et al. (2011). The 2010 Amazon drought. Science 331, 554.",
+          "url": "https://doi.org/10.1126/science.1200807"
+        },
+        {
+          "label": "Anderson et al. (2018). Vulnerability of Amazonian forests to repeated droughts. Philosophical Transactions B 373, 20170411.",
+          "url": "https://doi.org/10.1098/rstb.2017.0411"
+        }
+      ]
+    },
+    {
+      "id": "flood-2012",
+      "title": "2012 extreme Rio Negro flood",
+      "start": "2012-01",
+      "end": "2012-12",
+      "kind": "flood",
+      "scope": "Manaus river-stage record",
+      "note": "Published maximum 29.97 m at Manaus on 29 May 2012. Stage is relative to the gauge datum, not forest water depth.",
+      "refs": [
+        {
+          "label": "A quick look at the 2012 record flood in the Amazon Basin (2013). Geophysical Research Letters.",
+          "url": "https://doi.org/10.1002/grl.50245"
+        },
+        {
+          "label": "Barichivich et al. (2018). Recent intensification of Amazon flooding extremes driven by strengthened Walker circulation. Science Advances 4, eaat8785.",
+          "url": "https://doi.org/10.1126/sciadv.aat8785"
+        }
+      ]
+    },
+    {
+      "id": "enso-2015-2016",
+      "title": "2015–2016 El Niño drought",
+      "start": "2015-01",
+      "end": "2016-12",
+      "kind": "drought",
+      "scope": "Central Amazon drought epicentre",
+      "note": "Published SPI analysis places the epicentre in central Amazonia; specific tile exposure is still tested separately.",
+      "refs": [
+        {
+          "label": "Anderson et al. (2018). Vulnerability of Amazonian forests to repeated droughts. Philosophical Transactions B 373, 20170411.",
+          "url": "https://doi.org/10.1098/rstb.2017.0411"
+        },
+        {
+          "label": "Recent extreme drought events in the Amazon rainforest (2022). Biogeosciences 19, 3843–3861.",
+          "url": "https://doi.org/10.5194/bg-19-3843-2022"
+        }
+      ]
+    },
+    {
+      "id": "flood-2021",
+      "title": "2021 record Rio Negro flood",
+      "start": "2021-01",
+      "end": "2021-12",
+      "kind": "flood",
+      "scope": "Manaus river-stage record",
+      "note": "Published record flood in June 2021; no spatial inundation mask currently ingested.",
+      "refs": [
+        {
+          "label": "Increased floodplain inundation in the Amazon since 1980 (2023). Environmental Research Letters.",
+          "url": "https://doi.org/10.1088/1748-9326/acb9a7"
+        },
+        {
+          "label": "Long-term variability, extremes and changes in temperature and hydrometeorology in the Amazon region: A review (2024). Acta Amazonica.",
+          "url": "https://www.scielo.br/scielo.php?lng=en&pid=S0044-59672024001001300&script=sci_arttext&tlng=en"
+        }
+      ]
+    },
+    {
+      "id": "flood-2022",
+      "title": "2022 extreme Rio Negro flood",
+      "start": "2022-01",
+      "end": "2022-12",
+      "kind": "flood",
+      "scope": "Manaus river-stage record",
+      "note": "Among the highest observed floods in the Manaus record as documented in the 2024 review. Local inundation is not established.",
+      "refs": [
+        {
+          "label": "Long-term variability, extremes and changes in temperature and hydrometeorology in the Amazon region: A review (2024). Acta Amazonica.",
+          "url": "https://www.scielo.br/scielo.php?lng=en&pid=S0044-59672024001001300&script=sci_arttext&tlng=en"
+        }
+      ]
+    },
+    {
+      "id": "drought-2023",
+      "title": "2023 central Amazon drought",
+      "start": "2023-01",
+      "end": "2023-12",
+      "kind": "drought",
+      "scope": "Central Amazon and Negro River",
+      "note": "Published study documents record drought and warmth and the Manaus low-water record.",
+      "refs": [
+        {
+          "label": "The new record of drought and warmth in the Amazon in 2023 related to regional and global climatic features (2024). Scientific Reports.",
+          "url": "https://doi.org/10.1038/s41598-024-58782-5"
+        }
+      ]
+    },
+    {
+      "id": "drought-2023-2024",
+      "title": "2023–2024 consecutive central Amazon droughts",
+      "start": "2023-01",
+      "end": "2024-12",
+      "kind": "drought",
+      "scope": "Central Amazon open-water extent and river stage",
+      "note": "Sentinel-1 study documents exceptional surface-water contraction in central Amazonia; open-water change is not itself a forest disturbance mask.",
+      "refs": [
+        {
+          "label": "Sentinel-1 data reveals unprecedented reduction of open water extent due to 2023–2024 drought in the central Amazon basin (2024). Environmental Research Letters.",
+          "url": "https://doi.org/10.1088/1748-9326/ad8a71"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "era5",
+      "label": "Hersbach et al. (2020). The ERA5 global reanalysis.",
+      "url": "https://doi.org/10.1002/qj.3803",
+      "status": "Existing local rainfall archive; SPI requires complete 1991–2020 baseline."
+    },
+    {
+      "id": "firms",
+      "label": "NASA FIRMS VIIRS Fire and Thermal Anomalies product",
+      "url": "https://firms.modaps.eosdis.nasa.gov/content/descriptions/FIRMS_VIIRS_Firehotspots.html",
+      "status": "Existing near-real-time detection archive; detection centres are not burned-area polygons."
+    },
+    {
+      "id": "mapbiomas",
+      "label": "MapBiomas Fire Collection 5 annual burned area, 1985–2025",
+      "url": "https://brasil.mapbiomas.org/iniciativas-e-produtos/fogo/mapeamento-anual/anual/",
+      "status": "Candidate exposure dataset; not yet ingested or intersected."
+    },
+    {
+      "id": "mapbiomas-method",
+      "label": "Alencar et al. (2022). Long-Term Landsat-Based Monthly Burned Area Dataset for the Brazilian Biomes Using Deep Learning.",
+      "url": "https://doi.org/10.3390/rs14112510",
+      "status": "Methodological source for MapBiomas fire mapping; shared Landsat inputs are not fully independent sensors."
+    },
+    {
+      "id": "prodes",
+      "label": "INPE PRODES annual native vegetation suppression monitoring",
+      "url": "https://data.inpe.br/biomasbr/en/prodes-annual-monitoring-of-native-vegetation-suppression/",
+      "status": "Candidate forest-loss exposure data; not yet ingested or intersected."
+    }
+  ]
+}

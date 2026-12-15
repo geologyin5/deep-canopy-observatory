@@ -5,7 +5,7 @@ on:
       mode:
         description: Pilot first; regional mode resumes completed tiles
         type: choice
-        options: [pilot, region, landscape-native, self-test]
+        options: [pilot, region, self-test]
         default: pilot
       max_tiles:
         description: Maximum tiles per run (1–4)

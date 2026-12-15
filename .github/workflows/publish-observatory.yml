@@ -61,7 +61,7 @@ jobs:
         run: |
           mkdir -p public/data
           git rev-parse HEAD > public/source-revision.txt
-          for page in index fires temperature drought hydrology soil-moisture vegetation landsat canopy-productivity radar cdr cdr-explorer cdr-spatial cdr-atlas cdr-temporal cdr-spatial-sensitivity cdr-events cdr-hydrology cdr-landscape sensitivity monitoring analysis trends cdr-environment regression spatial reports methods downloads support; do
+          for page in index fires temperature drought hydrology soil-moisture vegetation landsat canopy-productivity radar cdr cdr-explorer cdr-spatial cdr-atlas cdr-temporal cdr-spatial-sensitivity cdr-events cdr-hydrology cdr-landscape sensitivity monitoring analysis trends cdr-environment regression spatial reports methods downloads support about; do
             cp "$page.html" public/
           done
           cp -r data/regional public/data/

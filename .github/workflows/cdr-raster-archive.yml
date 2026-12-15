@@ -1,0 +1,39 @@
+name: Archive CDR Regional Rasters
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Regional Amazon CDR Reconstruction]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: cdr-permanent-raster-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install archive validation dependencies
+        run: pip install requests rasterio
+      - name: Preserve completed raster artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python .github/scripts/archive_cdr_rasters.py

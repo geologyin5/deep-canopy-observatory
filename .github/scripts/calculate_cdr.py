@@ -1,5 +1,5 @@
 """Exploratory pixel-wise CDR reconstruction based on Sarah L Delgado's AGU poster."""
-import argparse, csv, hashlib, json, math, os
+import argparse, csv, hashlib, json, math, os, re
 from pathlib import Path
 import numpy as np
 
@@ -61,18 +61,36 @@ def pilot_tiles():
 
 def affine(t):return [30,0,t['x'],0,-30,t['y']]
 
+def safe_error(exc):
+    # Never log a signed download URL, credential JSON, or raw HTTP headers.
+    text=str(exc)
+    text=re.sub(r'https?://[^\s<>\"\']+', '[URL redacted]', text)
+    text=re.sub(r'(?i)(bearer\s+|(?:token|private_key|authorization|api_key)\s*[:=]\s*)[^\s,;]+', r'\1[redacted]', text)
+    if 'PRIVATE KEY' in text or 'private_key' in text.lower():return type(exc).__name__+': [credential details suppressed]'
+    return type(exc).__name__+': '+text[:1000]
+
 def read_image(im,bands,t):
-    import requests,rasterio
+    import ee,rasterio
     from rasterio.io import MemoryFile
+    stage='requesting pixels'
     try:
-        url=im.select(bands).unmask(NODATA,False).toFloat().getDownloadURL({'bands':bands,'crs':CRS,'crs_transform':affine(t),'dimensions':[t['w'],t['h']],'format':'GEO_TIFF'})
-        response=requests.get(url,timeout=(30,240));response.raise_for_status()
-        with MemoryFile(response.content) as mem,mem.open() as ds:
-            if ds.crs!=rasterio.crs.CRS.from_string(CRS) or (ds.width,ds.height)!=(t['w'],t['h']) or ds.count!=len(bands) or not np.allclose(tuple(ds.transform)[:6],affine(t),rtol=0,atol=1e-5):raise ValueError('Grid or band count mismatch')
-            if all(ds.descriptions) and list(ds.descriptions)!=bands:raise ValueError('Band order mismatch')
+        # Use the authenticated API and specify the exact output grid explicitly.
+        grid={'dimensions':{'width':int(t['w']),'height':int(t['h'])},
+              'affineTransform':{'scaleX':30,'shearX':0,'translateX':float(t['x']),
+                                 'shearY':0,'scaleY':-30,'translateY':float(t['y'])},
+              'crsCode':CRS}
+        payload=ee.data.computePixels({'expression':im.select(bands).unmask(NODATA,False).toFloat(),
+                                       'fileFormat':'GEO_TIFF','grid':grid,'bandIds':bands})
+        stage='reading GeoTIFF'
+        with MemoryFile(payload) as mem,mem.open() as ds:
+            stage='validating GeoTIFF grid and bands'
+            if ds.crs!=rasterio.crs.CRS.from_string(CRS) or (ds.width,ds.height)!=(t['w'],t['h']) or ds.count!=len(bands) or not np.allclose(tuple(ds.transform)[:6],affine(t),rtol=0,atol=1e-5):
+                raise ValueError(f'Expected {CRS}, {t["w"]}x{t["h"]}, {len(bands)} bands, {affine(t)}; received {ds.crs}, {ds.width}x{ds.height}, {ds.count} bands, {tuple(ds.transform)[:6]}')
+            if all(ds.descriptions) and list(ds.descriptions)!=bands:raise ValueError(f'Band order mismatch: {ds.descriptions!r} vs {bands!r}')
             a=ds.read(masked=True).astype(np.float64).filled(np.nan)
         a[a==NODATA]=np.nan;return a
-    except Exception as exc:raise RuntimeError(f'Earth Engine download failed ({type(exc).__name__})') from None
+    except Exception as exc:
+        raise RuntimeError(f'{t["id"]} {stage} ({bands[0]} through {bands[-1]}): {safe_error(exc)}') from None
 
 def download(t):
     import ee
@@ -91,12 +109,13 @@ def download(t):
     def chunk(ys):
         names=[f'{b}_{y}' for y in ys for b in ('NDVI','NBR')]
         try:return read_image(ee.Image.cat(*[annual(y) for y in ys]),names,t)
-        except RuntimeError:
+        except RuntimeError as exc:
+            print(safe_error(exc),flush=True)
             if len(ys)==1:raise
             mid=len(ys)//2;return np.concatenate([chunk(ys[:mid]),chunk(ys[mid:])])
     parts=[]
-    for i in range(0,len(YEARS),4):
-        ys=YEARS[i:i+4];parts.append(chunk(ys));print(f'{t["id"]}: indices {ys[0]}–{ys[-1]} downloaded',flush=True)
+    for i in range(0,len(YEARS),2):
+        ys=YEARS[i:i+2];parts.append(chunk(ys));print(f'{t["id"]}: indices {ys[0]}–{ys[-1]} downloaded',flush=True)
     a=np.concatenate(parts)
     water=ee.ImageCollection('JRC/GSW1_4/MonthlyHistory').filterDate('1990-01-01','2014-01-01').filterBounds(region)
     def classify(im):
@@ -167,6 +186,14 @@ def run(mode,max_tiles):
     state=json.loads(checkpoint.read_text()) if checkpoint.exists() else {'method_id':METHOD_ID,'tiles':{}}
     if state['method_id']!=METHOD_ID:raise ValueError('Method changed; use new archive rather than mixing results')
     done=state['tiles'];pending=[t for t in plan if t['id'] not in done];processed=0
+    if pending:
+        probe=dict(pending[0],w=2,h=2)
+        try:
+            a=read_image(ee.Image.constant(1).rename('probe'),['probe'],probe)
+            if a.shape!=(1,2,2) or not np.all(a==1):raise ValueError('Constant pixel probe returned unexpected values')
+            print('Authenticated pixel transfer and 30 m grid probe passed',flush=True)
+        except Exception as exc:
+            raise SystemExit('Pixel transfer probe failed: '+safe_error(exc)) from None
     for t in pending[:max_tiles]:
         try:
             ndvi,nbr,water=download(t);m=model(ndvi,nbr,water);row=metrics(m)
@@ -174,7 +201,7 @@ def run(mode,max_tiles):
             done[t['id']]={'tile':t,'metrics':row};save(checkpoint,state);processed+=1
             print(f'{t["id"]} completed: {row["eligible_pixels"]} eligible pixels',flush=True)
         except Exception as exc:
-            print(f'{t["id"]}: failed ({type(exc).__name__})',flush=True)
+            print(f'{t["id"]}: failed: {safe_error(exc)}',flush=True)
             if not processed:raise SystemExit('No new tile completed; no failed tile marked complete') from None
             break
     publish(mode,plan,done)

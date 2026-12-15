@@ -3,6 +3,14 @@
   "version": "monitor-v1",
   "periods": [
     {
+      "period": "2025",
+      "start": "2025-01-01",
+      "end_exclusive": "2026-01-01",
+      "tiles_done": 1,
+      "tiles_total": 624,
+      "complete": false
+    },
+    {
       "period": "2026-Q3",
       "start": "2026-07-01",
       "end_exclusive": "2026-10-01",

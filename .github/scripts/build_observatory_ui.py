@@ -18,6 +18,8 @@ GROUPS = [
     ('Earth observation', [
         ('vegetation.html','MODIS vegetation','Quality-screened NDVI and EVI composites.','MODIS · 250 m source','07'),
         ('landsat.html','Landsat spectral','Annual NDVI and NBR cell summaries.','Landsat · 30 m source','08'),
+        ('canopy-productivity.html','Canopy structure & productivity','Leaf area, absorbed radiation and gross primary productivity.','MODIS · 500 m source','08B'),
+        ('radar.html','Radar observation','Orbit-specific Sentinel-1 VV and VH backscatter and incidence angle.','Sentinel-1 · 100 m samples','08C'),
     ]),
     ('CDR research', [
         ('cdr.html','CDR framework & methodology','Scientific foundations, original research methods and results.','Original research','09'),

@@ -61,6 +61,7 @@ jobs:
           cp sensitivity.html public/
           cp monitoring.html public/
           cp analysis.html public/
+           cp trends.html public/
           cp -r data/regional public/data/
           for dataset in fires temperature hydrology soil_moisture vegetation landsat cdr; do
             if [ -d "data/$dataset" ]; then

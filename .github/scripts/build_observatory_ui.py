@@ -106,6 +106,11 @@ def build(public):
     for p,html in rendered.items():
         html = html.replace("Deep Canopy", "DeepCanopy")
         html = html.replace("DEEP CANOPY", "DEEPCANOPY")
+        html = html.replace("https://geologyin5.github.io/deep-canopy-observatory/", "https://observatory.deepcanopystudio.com/")
+        canonical = "https://observatory.deepcanopystudio.com/" + ("" if p == "index.html" else p)
+        # Preserve relative navigation and GitHub release/source links.
+        if not re.search(r'<link\b[^>]*\brel=["\']canonical["\']', html, re.I):
+            html = re.sub(r'</head>', lambda _: f'<link rel="canonical" href="{escape(canonical, quote=True)}">\n</head>', html, count=1, flags=re.I)
         (public/p).write_text(html,encoding='utf-8')
     (public/'observatory.css').write_text(CSS,encoding='utf-8')
     print(f'Built shared navigation, homepage and {len(all_pages)} explorer pages.')

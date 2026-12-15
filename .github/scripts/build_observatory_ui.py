@@ -23,7 +23,7 @@ GROUPS = [
         ('cdr.html','CDR framework & methodology','Scientific foundations, original research methods and results.','Original research','09'),
         ('cdr-explorer.html','Historical CDR explorer','Live experimental reconstruction, tile coverage, annual resistance and data downloads.','1990–2024','09B'),
         ('cdr-spatial.html','CDR spatial explorer','Geographic coverage, native 30 m raster comparison and pixel-level CDR calculations.','Geographic maps','09C'),
-        ('cdr-atlas.html','Condition–resistance atlas','Bivariate canopy condition and resistance classification, native pixel maps and class statistics.','2024 · paired pixels','09D'),
+        ('cdr-atlas.html','Condition–resistance atlas','Bivariate canopy condition and resistance classification, native pixel maps and class statistics.','Annual & quarterly · paired pixels','09D'),
         ('sensitivity.html','Sensitivity analysis','Explore how methodological choices affect resistance and eligibility.','15 scenarios','10'),
         ('monitoring.html','Contemporary CDR','Quarterly and annual monitoring using the frozen historical reference.','2025 onward','11'),
     ]),
@@ -135,13 +135,21 @@ def geographic_upgrade(source, target):
     source=source.replace('</head>','<script src="geographic_maps.js"></script></head>',1)
     return source
 
+
+# Reference-duration results are explicitly separate from the original products.
+REFERENCE_PAGES={'cdr.html','cdr-explorer.html','cdr-spatial.html','cdr-atlas.html','sensitivity.html','monitoring.html','analysis.html','trends.html','cdr-environment.html','regression.html','spatial.html','reports.html','methods.html','downloads.html'}
+REFERENCE_PANEL='''<section id="dc-reference-study" class="dc-reference-study"><h2>Reference-period sensitivity</h2><p>Compare the 5-, 10-, 15- and 24-year reference windows on the same historical observations. The primary CDR products retain the published 1990–2013 reference; alternate-reference results below are a separate experimental comparison, not a replacement or a recalculation of other charts, rasters, regressions or quarterly monitoring on this page.</p><p class="dc-ref-status" role="status">Loading reference-duration archive…</p><div class="dc-ref-output"></div><p><a href="sensitivity.html">Full sensitivity analysis</a> · <a href="cdr.html">CDR methodology</a></p></section><script src="reference_study.js" defer></script>'''
+def reference_panel(source,target):
+    if target not in REFERENCE_PAGES: return source
+    return source.replace('</main>',REFERENCE_PANEL+'</main>',1)
+
 def build(public):
     public=Path(public)
     # The original index is still the rainfall source in the repository. The
     # overview is generated only in the deployment directory.
     all_pages=[p[0] for _,pages in GROUPS for p in pages]
     source={p:(public/('index.html' if p=='rainfall.html' else p)).read_text(encoding='utf-8') for p in all_pages}
-    rendered={p:transform(geographic_upgrade(source[p],p),p) for p in all_pages}
+    rendered={p:transform(reference_panel(geographic_upgrade(source[p],p),p),p) for p in all_pages}
     rendered['index.html']=homepage()
     for p,html in rendered.items():
         html = html.replace("Deep Canopy", "DeepCanopy")
@@ -153,6 +161,9 @@ def build(public):
             html = re.sub(r'</head>', lambda _: f'<link rel="canonical" href="{escape(canonical, quote=True)}">\n</head>', html, count=1, flags=re.I)
         (public/p).write_text(html,encoding='utf-8')
     (public/'observatory.css').write_text(CSS+'''\n.dc-map-compare{padding:13px 15px;border:1px solid var(--dc-line);border-radius:9px;background:#f8faf7;margin:12px 0}.dc-compare-controls{display:flex;gap:12px 20px;align-items:end;flex-wrap:wrap;margin:8px 0}.dc-compare-controls label{display:grid;gap:4px;font-size:12px;font-weight:600;max-width:100%}.dc-compare-controls select{max-width:100%;width:100%}.dc-compare-note,.dc-compare-legend{font-size:12px;color:var(--dc-muted);margin:6px 0}.dc-compare-bar{height:10px;border-radius:4px;max-width:300px}.dc-compare-scale{display:flex;justify-content:space-between;max-width:300px}.dc-map-compare:has(select:focus-visible){outline:1px solid #87a997}.leaflet-control-layers label{display:block!important;font-size:12px!important;font-weight:400!important}.leaflet-control-layers input{min-height:0!important}\n''',encoding='utf-8')
+    (public/'reference_study.js').write_text(Path(__file__).with_name('reference_study.js').read_text(encoding='utf-8'),encoding='utf-8')
+    with (public/'observatory.css').open('a',encoding='utf-8') as f:
+        f.write('''\n.dc-reference-study{background:white;border:1px solid var(--dc-line);border-radius:12px;padding:20px;margin:20px 0}.dc-reference-study h2{margin-top:0}.dc-ref-status{font-size:13px;color:var(--dc-muted)}.dc-ref-scroll{overflow-x:auto}.dc-ref-scroll table{width:100%;border-collapse:collapse;font-size:12px;min-width:640px}.dc-ref-scroll th,.dc-ref-scroll td{text-align:right;padding:8px;border-bottom:1px solid var(--dc-line);font-variant-numeric:tabular-nums}.dc-ref-scroll th:first-child,.dc-ref-scroll td:first-child{text-align:left}.dc-ref-controls{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.dc-ref-controls label{display:grid;gap:4px;font-size:13px}.dc-ref-output svg{width:100%;height:auto;max-width:900px;display:block;margin:12px 0}.dc-ref-keys{display:flex;gap:12px;flex-wrap:wrap;font-size:12px}.dc-ref-keys span{padding-left:7px}\n''')
     (public/'geographic_maps.js').write_text(Path(__file__).with_name('geographic_maps.js').read_text(encoding='utf-8'),encoding='utf-8')
     print(f'Built shared navigation, homepage and {len(all_pages)} explorer pages.')
 

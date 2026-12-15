@@ -38,12 +38,19 @@ jobs:
           PERIOD: ${{ inputs.period || 'auto' }}
           MAX_TILES: ${{ inputs.max_tiles || '4' }}
         run: python .github/scripts/schedule_cdr.py --period "$PERIOD" --max-tiles "$MAX_TILES"
+      - name: Derive alternative reference monitoring from archived observations
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python .github/scripts/reference_rasters.py
       - name: Commit monitoring summaries
+        if: always()
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if [ ! -d data/cdr/monitoring ]; then exit 0; fi
           git add data/cdr/monitoring/
+          if [ -d data/cdr/reference-monitoring ]; then git add data/cdr/reference-monitoring/; fi
           git diff --cached --quiet && exit 0
           git commit -m 'Update contemporary CDR monitoring'
           for attempt in 1 2 3; do

@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "reviewed": "2026-12-15",
   "note": "Dates are calendar-month analytical bounds, not exact event durations. No event implies verified canopy damage in a tile.",
   "events": [
@@ -25,7 +25,7 @@
       "end": "2005-01",
       "kind": "windthrow",
       "scope": "Manaus region; mapped patches in published study",
-      "note": "Documented storm-driven mortality. The published disturbance footprint is not yet ingested; overlap with CDR tiles is unverified.",
+      "note": "The 16–18 January 2005 squall line produced documented tree mortality near Manaus. The NASA dataset provides fractional nonphotosynthetic vegetation from October 2004 and July 2005; it is not a preclassified binary exposure mask. Spatial overlap and interpretation remain unverified.",
       "refs": [
         {
           "label": "Negrón-Juárez et al. (2010). Widespread Amazon forest tree mortality from a single cross-basin squall line event. Geophysical Research Letters.",
@@ -101,7 +101,7 @@
       "end": "2012-12",
       "kind": "flood",
       "scope": "Manaus river-stage record",
-      "note": "Published maximum 29.97 m at Manaus on 29 May 2012. Stage is relative to the gauge datum, not forest water depth.",
+      "note": "Published peak of 29.97 m at Manaus in May 2012. Stage is relative to the gauge datum, not forest water depth.",
       "refs": [
         {
           "label": "A quick look at the 2012 record flood in the Amazon Basin (2013). Geophysical Research Letters.",
@@ -120,14 +120,14 @@
       "end": "2016-12",
       "kind": "drought",
       "scope": "Central Amazon drought epicentre",
-      "note": "Published SPI analysis places the epicentre in central Amazonia; specific tile exposure is still tested separately.",
+      "note": "Published analyses identify extensive severe to extreme meteorological drought in 2015/2016, with considerable differences among indicators and datasets. Local exposure must be assessed separately.",
       "refs": [
         {
           "label": "Anderson et al. (2018). Vulnerability of Amazonian forests to repeated droughts. Philosophical Transactions B 373, 20170411.",
           "url": "https://doi.org/10.1098/rstb.2017.0411"
         },
         {
-          "label": "Recent extreme drought events in the Amazon rainforest (2022). Biogeosciences 19, 3843–3861.",
+          "label": "Recent extreme drought events in the Amazon rainforest: assessment of different precipitation and evapotranspiration datasets and drought indicators (2022). Biogeosciences 19, 3843–3861.",
           "url": "https://doi.org/10.5194/bg-19-3843-2022"
         }
       ]
@@ -163,6 +163,10 @@
         {
           "label": "Long-term variability, extremes and changes in temperature and hydrometeorology in the Amazon region: A review (2024). Acta Amazonica.",
           "url": "https://www.scielo.br/scielo.php?lng=en&pid=S0044-59672024001001300&script=sci_arttext&tlng=en"
+        },
+        {
+          "label": "The new record of drought and warmth in the Amazon in 2023 related to regional and global climatic features (2024). Scientific Reports; historical Manaus gauge comparison.",
+          "url": "https://doi.org/10.1038/s41598-024-58782-5"
         }
       ]
     },
@@ -208,13 +212,13 @@
       "id": "firms",
       "label": "NASA FIRMS VIIRS Fire and Thermal Anomalies product",
       "url": "https://firms.modaps.eosdis.nasa.gov/content/descriptions/FIRMS_VIIRS_Firehotspots.html",
-      "status": "Existing near-real-time detection archive; detection centres are not burned-area polygons."
+      "status": "Existing NRT and standard-processed archives; detection centres are not burned-area polygons. No-return does not establish absence."
     },
     {
       "id": "mapbiomas",
       "label": "MapBiomas Fire Collection 5 annual burned area, 1985–2025",
       "url": "https://brasil.mapbiomas.org/iniciativas-e-produtos/fogo/mapeamento-anual/anual/",
-      "status": "Candidate exposure dataset; not yet ingested or intersected."
+      "status": "Candidate burned-area mapping archive; annual maps available for 1985–2025. Not yet ingested or intersected."
     },
     {
       "id": "mapbiomas-method",

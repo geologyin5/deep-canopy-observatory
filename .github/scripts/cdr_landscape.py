@@ -108,12 +108,101 @@ def calculate(t,m,years,raw,method):
         result[key]=series
     return dict(method_id=method,version=VERSION,tile=t,years=years,reference_version=ref.VERSION,series=result)
 
+
+# Native archive is separate from the existing statistics version. No CDR masks
+# or reference selection are applied to the independent landscape maps.
+NATIVE_SCHEMA='mapbiomas-native-v1'
+NATIVE_ROOT=Path('data/cdr/landscape/native')/VERSION
+def native_record(t,method):
+    p=NATIVE_ROOT/(t['id']+'.json')
+    try:
+        d=json.loads(p.read_text())
+        if d['schema']==NATIVE_SCHEMA and d['version']==VERSION and d['method_id']==method and d['tile']==t and d['years']==list(range(1990,2025)) and d['digest'].startswith('sha256:'):return d
+    except (OSError,ValueError,KeyError,TypeError):pass
+    return None
+
+def native_arrays(t,years,raw):
+    if list(years)!=list(range(1990,2025)) or raw.shape!=(35,t['h']+2*HALO,t['w']+2*HALO):raise ValueError('Native classification grid mismatch')
+    lc=raw[:,HALO:-HALO,HALO:-HALO]
+    edges=np.stack([classify(a)[1][HALO:-HALO,HALO:-HALO] for a in raw])
+    return np.concatenate([lc,edges]).astype(np.uint8)
+
+def check_native_counts(t,years,arr,stats):
+    # Check agreement with the archived class counts, including fixed masks
+    # and transitions. Counts alone cannot prove historical spatial identity.
+    raw=arr[:35];origin=raw[0];edges=arr[35:]
+    for i,y in enumerate(years):
+        def cover(a):
+            out=np.full(a.shape,4,dtype=np.uint8);out[np.isin(a,KNOWN)]=3
+            out[np.isin(a,HUMAN)]=2;out[a==3]=0;out[a==6]=1
+            return out
+        groups={'fixed_cover':cover(origin),'annual_cover':cover(raw[i]),'fixed_edge':edges[0],
+                'annual_edge':edges[i],'transition':transitions(origin,raw[i])}
+        for key,a in groups.items():
+            rows=stats['series']['original'][str(y)][key]
+            counts=np.bincount(a.ravel(),minlength=len(rows)).tolist()
+            if counts!=[v[0] for v in rows]:raise ValueError('Native classification counts differ from existing landscape summary')
+
+def archive_native(t,years,raw,method,stats):
+    if native_record(t,method):return
+    from rasterio.io import MemoryFile
+    from affine import Affine
+    import archive_cdr_rasters as archive
+    arr=native_arrays(t,years,raw)
+    check_native_counts(t,years,arr,stats)
+    bands=tuple([f'class_{y}' for y in years]+[f'edge_{y}' for y in years])
+    tags=dict(method_id=method,landscape_version=VERSION,native_schema=NATIVE_SCHEMA,tile_id=t['id'])
+    transform=Affine(30,0,t['x'],0,-30,t['y'])
+    # 0 is retained as the unknown raw-class code, not converted into an
+    # artificial known class. Edge values 0..6 are all legitimate.
+    with MemoryFile() as mem:
+        with mem.open(driver='GTiff',width=t['w'],height=t['h'],count=len(bands),dtype='uint8',
+                      crs='EPSG:32620',transform=transform,compress='deflate',interleave='band') as ds:
+            ds.write(arr);ds.descriptions=bands;ds.update_tags(**tags)
+        blob=mem.read()
+    with MemoryFile(blob) as mem,mem.open() as ds:
+        if ds.descriptions!=bands or ds.crs.to_epsg()!=32620 or ds.transform!=transform or not np.array_equal(ds.read(),arr):raise ValueError('Native raster roundtrip mismatch')
+    gh=archive.GitHub();tag=f'cdr-landscape-native-{method}-{VERSION}'
+    response=gh.s.get(gh.base+'/releases/tags/'+tag,timeout=(15,60))
+    if response.status_code==200:rel=response.json()
+    elif response.status_code==404:
+        rel=gh.request('POST','/releases',json={'tag_name':tag,'target_commitish':'main','name':'CDR landscape native classification · '+VERSION,'body':'MapBiomas Collection 10.0/v1, 1990–2024, EPSG:32620, 30 m. Bands 1–35 raw MapBiomas categories, 36–70 human-edge distance classes. Unknown raw categories are retained. Immutable per-tile GeoTIFFs; no CDR values. See Scientific Documentation.','draft':False,'prerelease':True,'make_latest':'false'}).json()
+    else:raise RuntimeError('Native release lookup failed')
+    name=t['id']+'_landscape.tif';digest=archive.sha(blob)
+    a=gh.assets(rel).get(name)
+    if a:
+        if a.get('digest')!=digest:raise ValueError('Existing native raster differs; never overwritten')
+    else:a=gh.upload(rel,name,blob,'MapBiomas native '+VERSION)
+    save(NATIVE_ROOT/(t['id']+'.json'),dict(schema=NATIVE_SCHEMA,method_id=method,version=VERSION,tile=t,years=list(years),bands=list(bands),digest=digest,bytes=len(blob),url=a['browser_download_url']))
+    print(t['id'],'native landscape raster archived',flush=True)
+
+def backfill_native(method,done,years,reader,max_tiles=2):
+    # Previously classified tiles need only MapBiomas, not Landsat or JRC.
+    pending=[v['tile'] for _,v in sorted(done.items()) if completed(v['tile'],method) and not native_record(v['tile'],method)]
+    for t in pending[:max_tiles]:
+        try:
+            stats=json.loads((ROOT/(t['id']+'.json')).read_text())
+            raw=fetch_classes(t,list(years),reader)
+            archive_native(t,years,raw,method,stats)
+        except Exception as exc:
+            print(t['id'],'native backfill pending:',type(exc).__name__,flush=True)
+
+def publish_native(method,plan,done):
+    records={}
+    for tid,v in sorted(done.items()):
+        if completed(v['tile'],method):
+            d=native_record(v['tile'],method)
+            if d:records[tid]=d
+    save(Path('data/cdr/landscape/native-index.json'),dict(schema=NATIVE_SCHEMA,method_id=method,version=VERSION,tiles=records,tiles_archived=len(records),tiles_total=len(plan),years=list(range(1990,2025)),note='Native categorical data; raw MapBiomas codes and human-edge classes. Raster availability is independent of CDR reference and observation coverage.'))
+
 def process(t,m,years,reader,method):
     if completed(t,method):return
     raw=fetch_classes(t,list(years),reader)
     d=calculate(t,m,years,raw,method)
     save(ROOT/(t['id']+'.json'),d)
     print(t['id'],'landscape comparison archived',flush=True)
+    try:archive_native(t,years,raw,method,d)
+    except Exception as exc:print(t['id'],'native raster pending:',type(exc).__name__,flush=True)
 
 def publish(method,plan,done):
     found=[]
@@ -129,5 +218,8 @@ def tests():
     assert transitions(np.array([3,15,3,0]),np.array([6,3,15,3])).tolist()==[0,1,2,4]
     rows=summary(np.array([[0,1,0]]),['a','b'],np.array([[True,False,True]]),np.array([[.6,.5,np.nan]]),np.array([[.2,np.nan,np.nan]]),np.array([[.75,np.nan,np.nan]]))
     assert rows[0][:3]==[2,2,1] and rows[0][-1]==1 and rows[1][:3]==[1,0,0]
-    print('Landscape classification, transition and eligible observation tests passed.',flush=True)
+    t={'h':4,'w':4};a=np.full((35,40,40),3,dtype=np.uint8);a[:,20,20]=15
+    native=native_arrays(t,list(range(1990,2025)),a)
+    assert native.shape==(70,4,4) and native.dtype==np.uint8 and native[0,2,2]==15 and native[35,2,2]==6
+    print('Landscape classification, transition, eligible observation and native raster array tests passed.',flush=True)
 if __name__=='__main__':tests()

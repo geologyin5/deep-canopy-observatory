@@ -62,11 +62,12 @@ def nav(current):
         for file,title,*_ in pages:
             h.append(f'<a href="{file}"'+(' aria-current="page"' if current==file else '')+f'>{escape(title)}</a>')
         h.append('</div></details>')
+    h.append('<a href="about.html"'+(' aria-current="page"' if current=='about.html' else '')+'>About</a>')
     h.append('<a href="support.html"'+(' aria-current="page"' if current=='support.html' else '')+'>Support</a>')
     h.append('<a class="dc-studio" href="https://deepcanopystudio.com/">Studio ↗</a></nav></div></div>')
     return ''.join(h)
 
-FOOTER = '''<footer class="dc-footer"><div class="dc-footer-inner"><div><strong>Deep Canopy Observatory</strong><p>Independent environmental research and open-data exploration in the central Brazilian Amazon. Sarah L Delgado · Deep Canopy Studio.</p><p>Archives may be incomplete; consult the methodology and coverage on each explorer before interpreting results.</p></div><div><a href="index.html">Overview</a><a href="cdr.html">Research methods</a><a href="https://github.com/geologyin5/deep-canopy-observatory">Source &amp; data ↗</a><a href="https://deepcanopystudio.com/">Deep Canopy Studio ↗</a></div></div></footer>'''
+FOOTER = '''<footer class="dc-footer"><div class="dc-footer-inner"><div><strong>Deep Canopy Observatory</strong><p>Independent environmental research and open-data exploration in the central Brazilian Amazon. Sarah L Delgado · Deep Canopy Studio.</p><p>Archives may be incomplete; consult the methodology and coverage on each explorer before interpreting results.</p></div><div><a href="index.html">Overview</a><a href="about.html">About the researcher</a><a href="cdr.html">Research methods</a><a href="https://github.com/geologyin5/deep-canopy-observatory">Source &amp; data ↗</a><a href="https://deepcanopystudio.com/">Deep Canopy Studio ↗</a></div></div></footer>'''
 NAV_JS = '''<script data-dc-ui>document.querySelectorAll('.dc-menu details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.dc-menu details').forEach(o=>{if(o!==d)o.open=false})}));document.addEventListener('click',e=>{if(!e.target.closest('.dc-menu'))document.querySelectorAll('.dc-menu details[open]').forEach(d=>d.open=false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=document.querySelector('.dc-menu details[open]');if(d){d.open=false;d.querySelector('summary').focus()}}});</script>'''
 
 def transform(source, target):
@@ -77,7 +78,7 @@ def transform(source, target):
     header=headers[0].group(1)
     if re.search(r'\bid\s*=',header):
         raise ValueError(f'{target}: header contains functional IDs; inspect before redesign')
-    group=next(g for g,pp in GROUPS if any(p[0]==target for p in pp))
+    group='About' if target=='about.html' else next(g for g,pp in GROUPS if any(p[0]==target for p in pp))
     # Only remove the known old navigation, not descriptions or research attribution.
     header=re.sub(r'<nav\b[^>]*>.*?</nav>','',header,flags=re.S|re.I)
     header=re.sub(r'<p\b[^>]*>\s*<a\b[^>]*>.*?</a>\s*</p>','',header,flags=re.S|re.I)
@@ -104,7 +105,7 @@ def homepage():
         for file,title,desc,tag,num in pages:
             h.append(f'<a class="dc-tool" href="{file}"><div class="dc-tool-top"><span class="dc-tool-number">{num}</span><span class="dc-tool-tag">{escape(tag)}</span></div><h3>{escape(title)}</h3><p>{escape(desc)}</p><div class="dc-tool-bottom"><span>Open explorer</span><span aria-hidden="true">→</span></div></a>')
         h.append('</div></section>')
-    h.append('''<section class="dc-research-note"><div><h2>Science with context</h2><p>Data availability, quality masks and spatial coverage are documented in each explorer. Original research results and experimental automated reconstructions are kept distinct. Associations are not evidence of causation.</p></div><a href="cdr.html">Read the research methods →</a></section></main>''')
+    h.append('''<section class="dc-research-note"><div><h2>Science with context</h2><p>Data availability, quality masks and spatial coverage are documented in each explorer. Original research results and experimental automated reconstructions are kept distinct. Associations are not evidence of causation.</p></div><div><a href="cdr.html">Read the research methods →</a><br><a href="about.html">Meet the researcher →</a></div></section></main>''')
     return ''.join(h)+FOOTER+HOME_JS+NAV_JS+'</body></html>\n'
 
 
@@ -156,7 +157,7 @@ def build(public):
     public=Path(public)
     # The original index is still the rainfall source in the repository. The
     # overview is generated only in the deployment directory.
-    all_pages=[p[0] for _,pages in GROUPS for p in pages]
+    all_pages=[p[0] for _,pages in GROUPS for p in pages]+['about.html']
     source={p:(public/('index.html' if p=='rainfall.html' else p)).read_text(encoding='utf-8') for p in all_pages}
     rendered={p:transform(reference_panel(geographic_upgrade(source[p],p),p),p) for p in all_pages}
     rendered['index.html']=homepage()

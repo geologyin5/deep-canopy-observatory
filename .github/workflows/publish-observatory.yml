@@ -49,6 +49,7 @@ jobs:
       - name: Prepare website
         run: |
           mkdir -p public/data
+          git rev-parse HEAD > public/source-revision.txt
           for page in index fires temperature drought hydrology soil-moisture vegetation landsat cdr sensitivity monitoring analysis trends cdr-environment regression spatial reports methods; do
             cp "$page.html" public/
           done

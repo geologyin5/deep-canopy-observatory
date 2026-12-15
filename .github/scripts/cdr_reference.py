@@ -9,12 +9,12 @@ import numpy as np
 # use the intersection of these eligibility masks and the original mask.
 WINDOWS = [
     dict(id='ref_1990_1994', start=1990, end=1994, min_obs=4),
-    dict(id='ref_1990_1999', start=1990, end=1999, min_obs=7),
+    dict(id='ref_1990_1999', start=1990, end=1999, min_obs=6),
     dict(id='ref_1990_2004', start=1990, end=2004, min_obs=10),
     dict(id='baseline', start=1990, end=2013, min_obs=15),
 ]
 EVALUATION = [2014, 2024]
-VERSION = hashlib.sha256(json.dumps(dict(schema=1,windows=WINDOWS,evaluation=EVALUATION,common_support='intersection of all windows and original eligibility',water='frozen original',min_c=.5,min_eval=7),sort_keys=True).encode()).hexdigest()[:16]
+VERSION = hashlib.sha256(json.dumps(dict(schema=2,windows=WINDOWS,evaluation=EVALUATION,common_support='intersection of all windows and original eligibility',water='frozen original',min_c=.5,min_eval=7),sort_keys=True).encode()).hexdigest()[:16]
 
 def average(a):
     good=np.isfinite(a)
@@ -45,7 +45,11 @@ def evaluate(m, years):
     rows={}
     for p in WINDOWS:
         key=p['id']; r=refs[key][common]
-        ratio=np.clip(cc/r,0,1); d=np.minimum(r,np.maximum(0,r-cc))
+        d=np.minimum(r,np.maximum(0,r-cc)); ratio=(r-d)/r
+        if not np.allclose(ratio,np.clip(cc/r,0,1),equal_nan=True,atol=1e-12,rtol=0):
+            raise ValueError('Equivalent resistance formulation disagrees for '+key)
+        if np.any(np.isfinite(ratio)&((ratio<0)|(ratio>1))) or np.any(np.isfinite(d)&((d<0)|(d>r))):
+            raise ValueError('CDR bounds violated for '+key)
         re=average(ratio[e]); delta=re-base_re
         good=np.isfinite(cc); eval_good=good[e]
         annual={}
@@ -101,4 +105,14 @@ def tests(model, years):
     assert rows['ref_1990_1994']['lost']==1
     assert rows['ref_1990_1994']['annual']['2024']['saturated']==1
     assert rows['ref_1990_1994']['annual']['2024']['count']==2
-    print('Reference-duration self-tests passed: shorter baseline response, shared eligibility, saturation, primary model agreement.',flush=True)
+    # Negative and above-reference observations retain C while D/R saturate.
+    a=np.full((len(years),1,2),.8); b=a.copy()
+    a[-1,0,0]=b[-1,0,0]=-.2
+    a[-1,0,1]=b[-1,0,1]=.9
+    t=evaluate(model(a,b,np.zeros((1,2)),years),years)
+    for row in t['scenarios'].values():
+        q=row['annual']['2024']
+        assert q['count']==2 and q['saturated']==1
+        assert np.isclose(q['sum_R'],1) and np.isclose(q['sum_D'],.8)
+        assert np.isclose(q['sum_C'],.7)
+    print('Reference-duration self-tests passed: shorter baseline response, shared eligibility, saturation, negative condition preservation, primary model agreement.',flush=True)

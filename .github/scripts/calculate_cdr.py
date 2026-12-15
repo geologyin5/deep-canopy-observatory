@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 import cdr_sensitivity as sensitivity
 import cdr_reference as reference_study
+import reference_rasters
 
 ROOT=Path('data/cdr'); CRS='EPSG:32620'; NODATA=-9999.0
 X0,Y0,X1,Y1=650985,-425715,884115,-217185
@@ -190,7 +191,7 @@ def run(mode,max_tiles):
     done=state['tiles'];pending=[t for t in plan if t['id'] not in done];processed=0
     # Backfill sensitivity for previously finished tiles without altering their original metrics.
     backfill=[t for t in plan if t['id'] in done and done[t['id']].get('sensitivity',{}).get('version')!=sensitivity.VERSION]
-    reference_backfill=[t for t in plan if t['id'] in done and done[t['id']].get('reference_study',{}).get('version')!=reference_study.VERSION and t not in backfill]
+    reference_backfill=[t for t in plan if t['id'] in done and (done[t['id']].get('reference_study',{}).get('version')!=reference_study.VERSION or (mode=='region' and not done[t['id']].get('reference_study',{}).get('raster_digest'))) and t not in backfill]
     # Interleave new reconstruction tiles with backfill so the regional archive keeps growing.
     old=backfill+reference_backfill
     pending=[t for i in range(max(len(old),len(pending))) for t in ((old[i:i+1])+(pending[i:i+1]))]
@@ -211,9 +212,11 @@ def run(mode,max_tiles):
                 old=done[t['id']]['metrics']
                 if old['eligible_pixels']!=row['eligible_pixels'] or not math.isclose(old['sum_R'],row['sum_R'],rel_tol=1e-8,abs_tol=1e-7):
                     raise ValueError('Previously archived tile differs from newly retrieved baseline; investigate source drift before sensitivity backfill')
+                if mode=='region': refs.update(reference_rasters.archive_historical(t,m,YEARS,refs,METHOD_ID))
                 done[t['id']]['sensitivity']=sens
                 done[t['id']]['reference_study']=refs
             else:
+                if mode=='region': refs.update(reference_rasters.archive_historical(t,m,YEARS,refs,METHOD_ID))
                 export_rasters(t,m,ndvi,nbr,base/'rasters' if mode=='pilot' else Path('cdr-run-rasters'),annual=mode=='pilot')
                 done[t['id']]={'tile':t,'metrics':row,'sensitivity':sens,'reference_study':refs}
             save(checkpoint,state);processed+=1

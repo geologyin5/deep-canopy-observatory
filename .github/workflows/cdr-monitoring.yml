@@ -1,0 +1,63 @@
+name: Regional Amazon CDR Reconstruction
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Pilot first; regional mode resumes completed tiles
+        type: choice
+        options: [pilot, region, self-test]
+        default: pilot
+      max_tiles:
+        description: Maximum tiles per run (1–4)
+        type: choice
+        options: ['1', '2', '3', '4']
+        default: '2'
+  schedule:
+    - cron: '31 5 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: amazon-cdr-reconstruction
+  cancel-in-progress: false
+jobs:
+  calculate:
+    # Scheduled regional processing is opt-in, after reviewing the pilot and quotas.
+    if: github.event_name == 'workflow_dispatch' || vars.CDR_ENABLE_REGION == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install scientific dependencies
+        run: pip install earthengine-api numpy rasterio requests openpyxl
+      - name: Run CDR mathematics and Landsat reconstruction
+        env:
+          GEE_CREDENTIALS: ${{ secrets.GEE_CREDENTIALS }}
+          MODE: ${{ inputs.mode || 'region' }}
+          MAX_TILES: ${{ inputs.max_tiles || '1' }}
+        run: python .github/scripts/calculate_cdr.py --mode "$MODE" --max-tiles "$MAX_TILES"
+      - name: Upload raster output from this regional run
+        if: success() && hashFiles('cdr-run-rasters/*.tif') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: cdr-regional-rasters-${{ github.run_id }}
+          path: cdr-run-rasters/
+          retention-days: 30
+      - name: Commit completed CDR calculations
+        if: success() && hashFiles('data/cdr/**/summary.json') != ''
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/cdr/
+          git diff --cached --quiet && exit 0
+          git commit -m 'Update exploratory CDR reconstruction'
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then git rebase --abort; fi
+            sleep 10
+          done
+          exit 1

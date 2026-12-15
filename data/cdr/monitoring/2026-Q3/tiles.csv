@@ -1,0 +1,2 @@
+tile_id,pixels,eligible_pixels,observed_pixels,observed_fraction,mean_C,mean_D,mean_R,mean_observations,fraction_ge_095,raster_url,raster_digest,reference_digest
+r00_c00,90000,90000,90000,1.0,0.8165115245362123,9.359698261444767e-06,0.9999878515018357,5.064588888888889,0.9999111111111111,https://github.com/geologyin5/deep-canopy-observatory/releases/download/cdr-monitor-e9446b9f4f95b0ba-monitor-v1-2026-Q3/r00_c00_monitor.tif,sha256:a9804ac7018a2d8ebed955b87d3720a032aea38627d18b6e5659f9b34fadaaa8,sha256:8b549cf8d3b1d88863c27e56b4b2bb026c659a6860543ba58c0a9e3ef3da5d96

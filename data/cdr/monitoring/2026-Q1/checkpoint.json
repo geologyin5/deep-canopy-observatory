@@ -1,0 +1,24 @@
+{
+  "period": "2026-Q1",
+  "start": "2026-01-01",
+  "end_exclusive": "2026-04-01",
+  "method_id": "e9446b9f4f95b0ba",
+  "monitor_version": "monitor-v1",
+  "minimum_observations": 1,
+  "tiles": {
+    "r00_c00": {
+      "tile_id": "r00_c00",
+      "pixels": 90000,
+      "eligible_pixels": 90000,
+      "observed_pixels": 89783,
+      "pixels_ge_095": 83043,
+      "raster_url": "https://github.com/geologyin5/deep-canopy-observatory/releases/download/cdr-monitor-e9446b9f4f95b0ba-monitor-v1-2026-Q1/r00_c00_monitor.tif",
+      "raster_digest": "sha256:cda20697735581cdb2169e734e51d38fde1cd1f94c9eebbc874efad684d9b108",
+      "reference_digest": "sha256:8b549cf8d3b1d88863c27e56b4b2bb026c659a6860543ba58c0a9e3ef3da5d96",
+      "sum_C": 70173.00049903989,
+      "sum_D": 779.0379922577283,
+      "sum_R": 88766.72329488397,
+      "sum_observations": 256272.0
+    }
+  }
+}

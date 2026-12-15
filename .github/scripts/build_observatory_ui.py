@@ -31,6 +31,7 @@ GROUPS = [
         ('regression.html','Multivariable regression','Fit joint CDR–environment associations with model diagnostics and chronological holdout.','Research tools','15'),
         ('spatial.html','Spatial autocorrelation','Explore geographic patterns in canopy condition, disturbance and resistance.','Research tools','16'),
         ('reports.html','Scientific reports','Monthly environmental monitoring bulletins and archive status.','Automated reports','17'),
+        ('methods.html','Scientific documentation','Research methodology, data provenance, reproducibility and citations.','Documentation','18'),
     ]),
 ]
 MARK = '''<svg class="dc-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="12" fill="#d4e8a9"/><path d="M12 32C10 18 22 11 36 12c0 15-7 24-18 23M13 35 31 17M20 28v-9M25 23h8" fill="none" stroke="#17483a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'''

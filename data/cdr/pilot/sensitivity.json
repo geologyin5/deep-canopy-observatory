@@ -1,0 +1,335 @@
+{
+  "mode": "pilot",
+  "method_id": "e9446b9f4f95b0ba",
+  "sensitivity_version": "21fd3644db0ad9d8",
+  "status": "Exploratory reconstruction; one-at-a-time scenarios, not a replication of poster sensitivity tests.",
+  "tiles_analyzed": 2,
+  "tiles_total": 2,
+  "tiles_cdr_completed": 2,
+  "complete": true,
+  "evaluation": [
+    2014,
+    2024
+  ],
+  "water_note": "Water frequency is held at 1990\u20132013 for all reference-period variants.",
+  "comparison_note": "Changes in R are computed only on common eligible pixels; gained/lost pixels are reported separately. Each scenario is averaged by pixel, not tile.",
+  "scenarios": {
+    "baseline": {
+      "weight": 0.6,
+      "ref_start": 1990,
+      "ref_end": 2013,
+      "min_ref": 15,
+      "min_eval": 7,
+      "min_c": 0.5,
+      "max_water": 0.9
+    },
+    "ndvi_weight_0.4": {
+      "weight": 0.4,
+      "ref_start": 1990,
+      "ref_end": 2013,
+      "min_ref": 15,
+      "min_eval": 7,
+      "min_c": 0.5,
+      "max_water": 0.9
+    },
+    "ndvi_weight_0.5": {
+      "weight": 0.5,
+      "ref_start": 1990,
+      "ref_end": 2013,
+      "min_ref": 15,
+      "min_eval": 7,
+      "min_c": 0.5,
+      "max_water": 0.9
+    },
+    "ndvi_weight_0.7": {
+      "weight": 0.7,
+      "ref_start": 1990,
+      "ref_end": 2013,
+      "min_ref": 15,
+      "min_eval": 7,
+      "min_c": 0.5,
+      "max_water": 0.9
+    },
+    "ndvi_weight_0.8": {
+      "weight": 0.8,
+      "ref_start": 1990,
+      "ref_end": 2013,
+      "min_ref": 15,
+      "min_eval": 7,
+      "min_c": 0.5,
+      "max_water": 0.9
+    },
+    "reference_condition_0.4": {
+      "weight": 0.6,
+      "ref_start": 1990,
+      "ref_end": 2013,
+      "min_ref": 15,
+      "min_eval": 7,
+      "min_c": 0.4,
+      "max_water": 0.9
+    },
+    "reference_condition_0.6": {
+      "weight": 0.6,
+      "ref_start": 1990,
+      "ref_end": 2013,
+      "min_ref": 15,
+      "min_eval": 7,
+      "min_c": 0.6,
+      "max_water": 0.9
+    },
+    "reference_observations_12": {
+      "weight": 0.6,
+      "ref_start": 1990,
+      "ref_end": 2013,
+      "min_ref": 12,
+      "min_eval": 7,
+      "min_c": 0.5,
+      "max_water": 0.9
+    },
+    "reference_observations_18": {
+      "weight": 0.6,
+      "ref_start": 1990,
+      "ref_end": 2013,
+      "min_ref": 18,
+      "min_eval": 7,
+      "min_c": 0.5,
+      "max_water": 0.9
+    },
+    "evaluation_observations_6": {
+      "weight": 0.6,
+      "ref_start": 1990,
+      "ref_end": 2013,
+      "min_ref": 15,
+      "min_eval": 6,
+      "min_c": 0.5,
+      "max_water": 0.9
+    },
+    "evaluation_observations_8": {
+      "weight": 0.6,
+      "ref_start": 1990,
+      "ref_end": 2013,
+      "min_ref": 15,
+      "min_eval": 8,
+      "min_c": 0.5,
+      "max_water": 0.9
+    },
+    "water_max_0.8": {
+      "weight": 0.6,
+      "ref_start": 1990,
+      "ref_end": 2013,
+      "min_ref": 15,
+      "min_eval": 7,
+      "min_c": 0.5,
+      "max_water": 0.8
+    },
+    "water_max_0.95": {
+      "weight": 0.6,
+      "ref_start": 1990,
+      "ref_end": 2013,
+      "min_ref": 15,
+      "min_eval": 7,
+      "min_c": 0.5,
+      "max_water": 0.95
+    },
+    "reference_1990_2009": {
+      "weight": 0.6,
+      "ref_start": 1990,
+      "ref_end": 2009,
+      "min_ref": 15,
+      "min_eval": 7,
+      "min_c": 0.5,
+      "max_water": 0.9
+    },
+    "reference_1995_2013": {
+      "weight": 0.6,
+      "ref_start": 1995,
+      "ref_end": 2013,
+      "min_ref": 15,
+      "min_eval": 7,
+      "min_c": 0.5,
+      "max_water": 0.9
+    }
+  },
+  "results": [
+    {
+      "scenario": "baseline",
+      "eligible_pixels": 1420,
+      "eligible_km2": 1.278,
+      "mean_resistance": 0.9653871806326725,
+      "common_pixels": 1420,
+      "gained_pixels": 0,
+      "lost_pixels": 0,
+      "mean_signed_delta": 7.818472004402511e-20,
+      "mean_absolute_delta": 7.818472004402511e-20,
+      "fraction_abs_delta_le_005": 1.0
+    },
+    {
+      "scenario": "ndvi_weight_0.4",
+      "eligible_pixels": 1396,
+      "eligible_km2": 1.2564,
+      "mean_resistance": 0.9630996446846664,
+      "common_pixels": 1389,
+      "gained_pixels": 7,
+      "lost_pixels": 31,
+      "mean_signed_delta": -0.002583201235895214,
+      "mean_absolute_delta": 0.004176349748087663,
+      "fraction_abs_delta_le_005": 0.9956803455723542
+    },
+    {
+      "scenario": "ndvi_weight_0.5",
+      "eligible_pixels": 1412,
+      "eligible_km2": 1.2708,
+      "mean_resistance": 0.9640409761653603,
+      "common_pixels": 1406,
+      "gained_pixels": 6,
+      "lost_pixels": 14,
+      "mean_signed_delta": -0.0012398359020803214,
+      "mean_absolute_delta": 0.002065501810340807,
+      "fraction_abs_delta_le_005": 1.0
+    },
+    {
+      "scenario": "ndvi_weight_0.7",
+      "eligible_pixels": 1438,
+      "eligible_km2": 1.2942,
+      "mean_resistance": 0.9661960361276264,
+      "common_pixels": 1415,
+      "gained_pixels": 23,
+      "lost_pixels": 5,
+      "mean_signed_delta": 0.001171208613403481,
+      "mean_absolute_delta": 0.0019511009754130417,
+      "fraction_abs_delta_le_005": 1.0
+    },
+    {
+      "scenario": "ndvi_weight_0.8",
+      "eligible_pixels": 1442,
+      "eligible_km2": 1.2978,
+      "mean_resistance": 0.9673071361824793,
+      "common_pixels": 1411,
+      "gained_pixels": 31,
+      "lost_pixels": 9,
+      "mean_signed_delta": 0.002306486988557561,
+      "mean_absolute_delta": 0.0037859615954580045,
+      "fraction_abs_delta_le_005": 0.997165131112686
+    },
+    {
+      "scenario": "reference_condition_0.4",
+      "eligible_pixels": 1581,
+      "eligible_km2": 1.4229,
+      "mean_resistance": 0.9646444469428131,
+      "common_pixels": 1420,
+      "gained_pixels": 161,
+      "lost_pixels": 0,
+      "mean_signed_delta": 7.818472004402511e-20,
+      "mean_absolute_delta": 7.818472004402511e-20,
+      "fraction_abs_delta_le_005": 1.0
+    },
+    {
+      "scenario": "reference_condition_0.6",
+      "eligible_pixels": 1202,
+      "eligible_km2": 1.0817999999999999,
+      "mean_resistance": 0.9649618439334442,
+      "common_pixels": 1202,
+      "gained_pixels": 0,
+      "lost_pixels": 218,
+      "mean_signed_delta": 9.236464431157709e-20,
+      "mean_absolute_delta": 9.236464431157709e-20,
+      "fraction_abs_delta_le_005": 1.0
+    },
+    {
+      "scenario": "reference_observations_12",
+      "eligible_pixels": 1420,
+      "eligible_km2": 1.278,
+      "mean_resistance": 0.9653871806326725,
+      "common_pixels": 1420,
+      "gained_pixels": 0,
+      "lost_pixels": 0,
+      "mean_signed_delta": 7.818472004402511e-20,
+      "mean_absolute_delta": 7.818472004402511e-20,
+      "fraction_abs_delta_le_005": 1.0
+    },
+    {
+      "scenario": "reference_observations_18",
+      "eligible_pixels": 1420,
+      "eligible_km2": 1.278,
+      "mean_resistance": 0.9653871806326725,
+      "common_pixels": 1420,
+      "gained_pixels": 0,
+      "lost_pixels": 0,
+      "mean_signed_delta": 7.818472004402511e-20,
+      "mean_absolute_delta": 7.818472004402511e-20,
+      "fraction_abs_delta_le_005": 1.0
+    },
+    {
+      "scenario": "evaluation_observations_6",
+      "eligible_pixels": 1420,
+      "eligible_km2": 1.278,
+      "mean_resistance": 0.9653871806326725,
+      "common_pixels": 1420,
+      "gained_pixels": 0,
+      "lost_pixels": 0,
+      "mean_signed_delta": 7.818472004402511e-20,
+      "mean_absolute_delta": 7.818472004402511e-20,
+      "fraction_abs_delta_le_005": 1.0
+    },
+    {
+      "scenario": "evaluation_observations_8",
+      "eligible_pixels": 1420,
+      "eligible_km2": 1.278,
+      "mean_resistance": 0.9653871806326725,
+      "common_pixels": 1420,
+      "gained_pixels": 0,
+      "lost_pixels": 0,
+      "mean_signed_delta": 7.818472004402511e-20,
+      "mean_absolute_delta": 7.818472004402511e-20,
+      "fraction_abs_delta_le_005": 1.0
+    },
+    {
+      "scenario": "water_max_0.8",
+      "eligible_pixels": 1420,
+      "eligible_km2": 1.278,
+      "mean_resistance": 0.9653871806326725,
+      "common_pixels": 1420,
+      "gained_pixels": 0,
+      "lost_pixels": 0,
+      "mean_signed_delta": 7.818472004402511e-20,
+      "mean_absolute_delta": 7.818472004402511e-20,
+      "fraction_abs_delta_le_005": 1.0
+    },
+    {
+      "scenario": "water_max_0.95",
+      "eligible_pixels": 1420,
+      "eligible_km2": 1.278,
+      "mean_resistance": 0.9653871806326725,
+      "common_pixels": 1420,
+      "gained_pixels": 0,
+      "lost_pixels": 0,
+      "mean_signed_delta": 7.818472004402511e-20,
+      "mean_absolute_delta": 7.818472004402511e-20,
+      "fraction_abs_delta_le_005": 1.0
+    },
+    {
+      "scenario": "reference_1990_2009",
+      "eligible_pixels": 1412,
+      "eligible_km2": 1.2708,
+      "mean_resistance": 0.9654835277279996,
+      "common_pixels": 1407,
+      "gained_pixels": 5,
+      "lost_pixels": 13,
+      "mean_signed_delta": 0.0009514356634298355,
+      "mean_absolute_delta": 0.0017020621907008235,
+      "fraction_abs_delta_le_005": 1.0
+    },
+    {
+      "scenario": "reference_1995_2013",
+      "eligible_pixels": 1412,
+      "eligible_km2": 1.2708,
+      "mean_resistance": 0.9641413732760151,
+      "common_pixels": 1403,
+      "gained_pixels": 9,
+      "lost_pixels": 17,
+      "mean_signed_delta": -0.0012482229680563968,
+      "mean_absolute_delta": 0.002543863680559729,
+      "fraction_abs_delta_le_005": 1.0
+    }
+  ]
+}

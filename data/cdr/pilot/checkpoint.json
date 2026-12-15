@@ -231,6 +231,176 @@
             "sum_C": 0.0
           }
         }
+      },
+      "sensitivity": {
+        "version": "21fd3644db0ad9d8",
+        "scenarios": {
+          "baseline": {
+            "eligible": 0,
+            "baseline_eligible": 0,
+            "common": 0,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 0.0,
+            "sum_delta": 0.0,
+            "sum_abs_delta": 0.0,
+            "within_005": 0
+          },
+          "ndvi_weight_0.4": {
+            "eligible": 0,
+            "baseline_eligible": 0,
+            "common": 0,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 0.0,
+            "sum_delta": 0.0,
+            "sum_abs_delta": 0.0,
+            "within_005": 0
+          },
+          "ndvi_weight_0.5": {
+            "eligible": 0,
+            "baseline_eligible": 0,
+            "common": 0,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 0.0,
+            "sum_delta": 0.0,
+            "sum_abs_delta": 0.0,
+            "within_005": 0
+          },
+          "ndvi_weight_0.7": {
+            "eligible": 5,
+            "baseline_eligible": 0,
+            "common": 0,
+            "gained": 5,
+            "lost": 0,
+            "sum_r": 5.0,
+            "sum_delta": 0.0,
+            "sum_abs_delta": 0.0,
+            "within_005": 0
+          },
+          "ndvi_weight_0.8": {
+            "eligible": 6,
+            "baseline_eligible": 0,
+            "common": 0,
+            "gained": 6,
+            "lost": 0,
+            "sum_r": 6.0,
+            "sum_delta": 0.0,
+            "sum_abs_delta": 0.0,
+            "within_005": 0
+          },
+          "reference_condition_0.4": {
+            "eligible": 41,
+            "baseline_eligible": 0,
+            "common": 0,
+            "gained": 41,
+            "lost": 0,
+            "sum_r": 40.750533938345356,
+            "sum_delta": 0.0,
+            "sum_abs_delta": 0.0,
+            "within_005": 0
+          },
+          "reference_condition_0.6": {
+            "eligible": 0,
+            "baseline_eligible": 0,
+            "common": 0,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 0.0,
+            "sum_delta": 0.0,
+            "sum_abs_delta": 0.0,
+            "within_005": 0
+          },
+          "reference_observations_12": {
+            "eligible": 0,
+            "baseline_eligible": 0,
+            "common": 0,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 0.0,
+            "sum_delta": 0.0,
+            "sum_abs_delta": 0.0,
+            "within_005": 0
+          },
+          "reference_observations_18": {
+            "eligible": 0,
+            "baseline_eligible": 0,
+            "common": 0,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 0.0,
+            "sum_delta": 0.0,
+            "sum_abs_delta": 0.0,
+            "within_005": 0
+          },
+          "evaluation_observations_6": {
+            "eligible": 0,
+            "baseline_eligible": 0,
+            "common": 0,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 0.0,
+            "sum_delta": 0.0,
+            "sum_abs_delta": 0.0,
+            "within_005": 0
+          },
+          "evaluation_observations_8": {
+            "eligible": 0,
+            "baseline_eligible": 0,
+            "common": 0,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 0.0,
+            "sum_delta": 0.0,
+            "sum_abs_delta": 0.0,
+            "within_005": 0
+          },
+          "water_max_0.8": {
+            "eligible": 0,
+            "baseline_eligible": 0,
+            "common": 0,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 0.0,
+            "sum_delta": 0.0,
+            "sum_abs_delta": 0.0,
+            "within_005": 0
+          },
+          "water_max_0.95": {
+            "eligible": 0,
+            "baseline_eligible": 0,
+            "common": 0,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 0.0,
+            "sum_delta": 0.0,
+            "sum_abs_delta": 0.0,
+            "within_005": 0
+          },
+          "reference_1990_2009": {
+            "eligible": 0,
+            "baseline_eligible": 0,
+            "common": 0,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 0.0,
+            "sum_delta": 0.0,
+            "sum_abs_delta": 0.0,
+            "within_005": 0
+          },
+          "reference_1995_2013": {
+            "eligible": 6,
+            "baseline_eligible": 0,
+            "common": 0,
+            "gained": 6,
+            "lost": 0,
+            "sum_r": 6.0,
+            "sum_delta": 0.0,
+            "sum_abs_delta": 0.0,
+            "within_005": 0
+          }
+        }
       }
     },
     "east": {
@@ -461,6 +631,176 @@
             "sum_R": 1329.7208091383964,
             "sum_D": 60.4402843448023,
             "sum_C": 982.0280842795968
+          }
+        }
+      },
+      "sensitivity": {
+        "version": "21fd3644db0ad9d8",
+        "scenarios": {
+          "baseline": {
+            "eligible": 1420,
+            "baseline_eligible": 1420,
+            "common": 1420,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 1370.8497964983949,
+            "sum_delta": 1.1102230246251565e-16,
+            "sum_abs_delta": 1.1102230246251565e-16,
+            "within_005": 1420
+          },
+          "ndvi_weight_0.4": {
+            "eligible": 1396,
+            "baseline_eligible": 1420,
+            "common": 1389,
+            "gained": 7,
+            "lost": 31,
+            "sum_r": 1344.4871039797943,
+            "sum_delta": -3.5880665166584524,
+            "sum_abs_delta": 5.800949800093765,
+            "within_005": 1383
+          },
+          "ndvi_weight_0.5": {
+            "eligible": 1412,
+            "baseline_eligible": 1420,
+            "common": 1406,
+            "gained": 6,
+            "lost": 14,
+            "sum_r": 1361.2258583454889,
+            "sum_delta": -1.7432092783249318,
+            "sum_abs_delta": 2.9040955453391746,
+            "within_005": 1406
+          },
+          "ndvi_weight_0.7": {
+            "eligible": 1433,
+            "baseline_eligible": 1420,
+            "common": 1415,
+            "gained": 18,
+            "lost": 5,
+            "sum_r": 1384.3898999515268,
+            "sum_delta": 1.6572601879659254,
+            "sum_abs_delta": 2.760807880209454,
+            "within_005": 1415
+          },
+          "ndvi_weight_0.8": {
+            "eligible": 1436,
+            "baseline_eligible": 1420,
+            "common": 1411,
+            "gained": 25,
+            "lost": 9,
+            "sum_r": 1388.8568903751352,
+            "sum_delta": 3.2544531408547184,
+            "sum_abs_delta": 5.341991811191244,
+            "within_005": 1407
+          },
+          "reference_condition_0.4": {
+            "eligible": 1540,
+            "baseline_eligible": 1420,
+            "common": 1420,
+            "gained": 120,
+            "lost": 0,
+            "sum_r": 1484.3523366782422,
+            "sum_delta": 1.1102230246251565e-16,
+            "sum_abs_delta": 1.1102230246251565e-16,
+            "within_005": 1420
+          },
+          "reference_condition_0.6": {
+            "eligible": 1202,
+            "baseline_eligible": 1420,
+            "common": 1202,
+            "gained": 0,
+            "lost": 218,
+            "sum_r": 1159.884136408,
+            "sum_delta": 1.1102230246251565e-16,
+            "sum_abs_delta": 1.1102230246251565e-16,
+            "within_005": 1202
+          },
+          "reference_observations_12": {
+            "eligible": 1420,
+            "baseline_eligible": 1420,
+            "common": 1420,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 1370.8497964983949,
+            "sum_delta": 1.1102230246251565e-16,
+            "sum_abs_delta": 1.1102230246251565e-16,
+            "within_005": 1420
+          },
+          "reference_observations_18": {
+            "eligible": 1420,
+            "baseline_eligible": 1420,
+            "common": 1420,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 1370.8497964983949,
+            "sum_delta": 1.1102230246251565e-16,
+            "sum_abs_delta": 1.1102230246251565e-16,
+            "within_005": 1420
+          },
+          "evaluation_observations_6": {
+            "eligible": 1420,
+            "baseline_eligible": 1420,
+            "common": 1420,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 1370.8497964983949,
+            "sum_delta": 1.1102230246251565e-16,
+            "sum_abs_delta": 1.1102230246251565e-16,
+            "within_005": 1420
+          },
+          "evaluation_observations_8": {
+            "eligible": 1420,
+            "baseline_eligible": 1420,
+            "common": 1420,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 1370.8497964983949,
+            "sum_delta": 1.1102230246251565e-16,
+            "sum_abs_delta": 1.1102230246251565e-16,
+            "within_005": 1420
+          },
+          "water_max_0.8": {
+            "eligible": 1420,
+            "baseline_eligible": 1420,
+            "common": 1420,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 1370.8497964983949,
+            "sum_delta": 1.1102230246251565e-16,
+            "sum_abs_delta": 1.1102230246251565e-16,
+            "within_005": 1420
+          },
+          "water_max_0.95": {
+            "eligible": 1420,
+            "baseline_eligible": 1420,
+            "common": 1420,
+            "gained": 0,
+            "lost": 0,
+            "sum_r": 1370.8497964983949,
+            "sum_delta": 1.1102230246251565e-16,
+            "sum_abs_delta": 1.1102230246251565e-16,
+            "within_005": 1420
+          },
+          "reference_1990_2009": {
+            "eligible": 1412,
+            "baseline_eligible": 1420,
+            "common": 1407,
+            "gained": 5,
+            "lost": 13,
+            "sum_r": 1363.2627411519354,
+            "sum_delta": 1.3386699784457785,
+            "sum_abs_delta": 2.3948015023160587,
+            "within_005": 1407
+          },
+          "reference_1995_2013": {
+            "eligible": 1406,
+            "baseline_eligible": 1420,
+            "common": 1403,
+            "gained": 3,
+            "lost": 17,
+            "sum_r": 1355.3676190657334,
+            "sum_delta": -1.7512568241831246,
+            "sum_abs_delta": 3.5690407438253,
+            "within_005": 1403
           }
         }
       }

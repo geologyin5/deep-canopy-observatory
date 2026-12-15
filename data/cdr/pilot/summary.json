@@ -1,0 +1,346 @@
+{
+  "processed_pixels": 1600,
+  "eligible_pixels": 0,
+  "eligible_km2": 0.0,
+  "mean_resistance": null,
+  "fraction_ge_095": null,
+  "area_lt_090_km2": 0.0,
+  "pearson_r_all_eligible": null,
+  "annual": [
+    {
+      "year": 1990,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 1991,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 1992,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 1993,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 1994,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 1995,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 1996,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 1997,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 1998,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 1999,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2000,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2001,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2002,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2003,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2004,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2005,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2006,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2007,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2008,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2009,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2010,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2011,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2012,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2013,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2014,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2015,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2016,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2017,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2018,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2019,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2020,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2021,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2022,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2023,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    },
+    {
+      "year": 2024,
+      "valid_eligible_pixels": 0,
+      "mean_R": null,
+      "mean_D": null,
+      "mean_C": null
+    }
+  ],
+  "mode": "pilot",
+  "complete": false,
+  "tiles_done": 1,
+  "tiles_total": 2,
+  "method_id": "e9446b9f4f95b0ba",
+  "method": {
+    "version": "cdr-reconstruction-v1",
+    "status": "exploratory reconstruction, not a validated reproduction",
+    "years": [
+      1990,
+      1991,
+      1992,
+      1993,
+      1994,
+      1995,
+      1996,
+      1997,
+      1998,
+      1999,
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "reference": [
+      1990,
+      2013
+    ],
+    "evaluation": [
+      2014,
+      2024
+    ],
+    "weights": [
+      0.6,
+      0.4
+    ],
+    "minimum_reference_years": 15,
+    "minimum_evaluation_years": 7,
+    "minimum_reference_condition": 0.5,
+    "water_frequency_max_exclusive": 0.9,
+    "water_method": "JRC/GSW1_4/MonthlyHistory, 1990\u20132013: water months divided by observed months; unknown frequency excluded. Source: EC JRC/Google; Pekel et al. Nature (2016), DOI 10.1038/nature20584. Original method unknown.",
+    "spectral_method": "USGS Landsat C2 T1 L2 LT05 LE07 LC08 LC09; scaled SR; QA_PIXEL fill, dilated cloud, cloud, shadow, snow, water, OLI cirrus excluded; QA_RADSAT=0; nonnegative inputs and positive denominators; annual median of paired scene indices; no sensor harmonization. Original preprocessing not confirmed.",
+    "grid": {
+      "crs": "EPSG:32620",
+      "resolution_m": 30,
+      "bounds": [
+        650985,
+        -425715,
+        884115,
+        -217185
+      ],
+      "tile_pixels": 300,
+      "footprint": "ArcGIS bounding rectangle only; original scene footprint unavailable"
+    },
+    "sources": [
+      "https://developers.google.com/earth-engine/guides/landsat",
+      "https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_MonthlyHistory"
+    ]
+  },
+  "poster_reported_results": {
+    "eligible_km2": 26891,
+    "mean_resistance": 0.9797,
+    "fraction_ge_095": 0.9037,
+    "area_lt_090_km2": 1508,
+    "pearson_r": 0.401
+  },
+  "comparison_status": "Not comparable as replication: unknown original inputs and footprint.",
+  "area_note": "Projected grid area: 900 m\u00b2 per pixel; not geodesic. Partial tiles are not a regional estimate.",
+  "correlation_note": "All eligible pixels, not poster sample of 100,000."
+}

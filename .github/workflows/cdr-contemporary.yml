@@ -3,8 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       period:
-        description: 'YYYY or YYYY-Q1…Q4 (2025 onward); latest-quarter selects latest quarter ended 45+ days ago'
-        default: '2026-Q3'
+        description: 'auto resumes unfinished years/quarters; or YYYY, YYYY-Q1…Q4, latest-quarter'
+        default: 'auto'
         type: string
       max_tiles:
         description: Tiles per run
@@ -35,13 +35,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GEE_CREDENTIALS: ${{ secrets.GEE_CREDENTIALS }}
-          PERIOD: ${{ inputs.period || 'latest-quarter' }}
-          MAX_TILES: ${{ inputs.max_tiles || '1' }}
-        run: python .github/scripts/monitor_cdr.py --period "$PERIOD" --max-tiles "$MAX_TILES"
+          PERIOD: ${{ inputs.period || 'auto' }}
+          MAX_TILES: ${{ inputs.max_tiles || '4' }}
+        run: python .github/scripts/schedule_cdr.py --period "$PERIOD" --max-tiles "$MAX_TILES"
       - name: Commit monitoring summaries
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ ! -d data/cdr/monitoring ]; then exit 0; fi
           git add data/cdr/monitoring/
           git diff --cached --quiet && exit 0
           git commit -m 'Update contemporary CDR monitoring'

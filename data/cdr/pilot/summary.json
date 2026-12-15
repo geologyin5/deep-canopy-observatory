@@ -1,261 +1,261 @@
 {
-  "processed_pixels": 1600,
-  "eligible_pixels": 0,
-  "eligible_km2": 0.0,
-  "mean_resistance": null,
-  "fraction_ge_095": null,
-  "area_lt_090_km2": 0.0,
-  "pearson_r_all_eligible": null,
+  "processed_pixels": 3200,
+  "eligible_pixels": 1420,
+  "eligible_km2": 1.278,
+  "mean_resistance": 0.9653871806326725,
+  "fraction_ge_095": 0.819718309859155,
+  "area_lt_090_km2": 0.19619999999999999,
+  "pearson_r_all_eligible": 0.08686699624188889,
   "annual": [
     {
       "year": 1990,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9669153564715518,
+      "mean_D": 0.022200066882858988,
+      "mean_C": 0.6959502172050342
     },
     {
       "year": 1991,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9250134093473767,
+      "mean_D": 0.05262929931276438,
+      "mean_C": 0.645441563696089
     },
     {
       "year": 1992,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9422206902663544,
+      "mean_D": 0.04041869226187258,
+      "mean_C": 0.6640692407060678
     },
     {
       "year": 1993,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9679645899310857,
+      "mean_D": 0.02160677653129602,
+      "mean_C": 0.6987104439903313
     },
     {
       "year": 1994,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9546868357500584,
+      "mean_D": 0.02967805540488657,
+      "mean_C": 0.6807938710463719
     },
     {
       "year": 1995,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9587299501483388,
+      "mean_D": 0.027210258232613267,
+      "mean_C": 0.6779309793026514
     },
     {
       "year": 1996,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9650792812161351,
+      "mean_D": 0.022963674103342734,
+      "mean_C": 0.6934871016925489
     },
     {
       "year": 1997,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9570654297660075,
+      "mean_D": 0.027251662718757397,
+      "mean_C": 0.6857440331515292
     },
     {
       "year": 1998,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.970280734042498,
+      "mean_D": 0.01874946912155955,
+      "mean_C": 0.6879687807845397
     },
     {
       "year": 1999,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9642045019032806,
+      "mean_D": 0.022220528371076805,
+      "mean_C": 0.6785792354022113
     },
     {
       "year": 2000,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9805650864128679,
+      "mean_D": 0.011906290633140455,
+      "mean_C": 0.7019912045396549
     },
     {
       "year": 2001,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9208781749967972,
+      "mean_D": 0.05018076468617634,
+      "mean_C": 0.6481689907631404
     },
     {
       "year": 2002,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9250078453824547,
+      "mean_D": 0.04797899957092592,
+      "mean_C": 0.6539517342204779
     },
     {
       "year": 2003,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9557753622514511,
+      "mean_D": 0.02774383012135404,
+      "mean_C": 0.6725077545265077
     },
     {
       "year": 2004,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9605029260805548,
+      "mean_D": 0.025181988462512794,
+      "mean_C": 0.6796116045453179
     },
     {
       "year": 2005,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9263903607848317,
+      "mean_D": 0.04609420701566245,
+      "mean_C": 0.6470182361716116
     },
     {
       "year": 2006,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9470397265569116,
+      "mean_D": 0.03356210948210734,
+      "mean_C": 0.6645474376964946
     },
     {
       "year": 2007,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.976270358526921,
+      "mean_D": 0.014910775320844925,
+      "mean_C": 0.6882241511848611
     },
     {
       "year": 2008,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9917043120894944,
+      "mean_D": 0.005273921301221136,
+      "mean_C": 0.7042197214801547
     },
     {
       "year": 2009,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9722912993384533,
+      "mean_D": 0.017595929690164474,
+      "mean_C": 0.6807511882966674
     },
     {
       "year": 2010,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9820919260256148,
+      "mean_D": 0.011269477347891448,
+      "mean_C": 0.6951667366145362
     },
     {
       "year": 2011,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9859604243963535,
+      "mean_D": 0.008609789117925882,
+      "mean_C": 0.7080559803398563
     },
     {
       "year": 2012,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9954725225128788,
+      "mean_D": 0.0027476829970299217,
+      "mean_C": 0.7338659030241026
     },
     {
       "year": 2013,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9948334979433898,
+      "mean_D": 0.0031062568627088006,
+      "mean_C": 0.7396029848238113
     },
     {
       "year": 2014,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9989944633979903,
+      "mean_D": 0.0005878028074200719,
+      "mean_C": 0.7635746435800069
     },
     {
       "year": 2015,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9594499907490712,
+      "mean_D": 0.02742299389592569,
+      "mean_C": 0.6866202588526296
     },
     {
       "year": 2016,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9751197620503596,
+      "mean_D": 0.01707636297592989,
+      "mean_C": 0.7135154583672403
     },
     {
       "year": 2017,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.993740224135126,
+      "mean_D": 0.004295130977713166,
+      "mean_C": 0.7523580749983517
     },
     {
       "year": 2018,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9892437830489083,
+      "mean_D": 0.007076027358099469,
+      "mean_C": 0.7400444027529637
     },
     {
       "year": 2019,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9954290805043631,
+      "mean_D": 0.0028824140404311695,
+      "mean_C": 0.7643471340100532
     },
     {
       "year": 2020,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.96885392022646,
+      "mean_D": 0.02059199834487318,
+      "mean_C": 0.7218812738862675
     },
     {
       "year": 2021,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9376142629808366,
+      "mean_D": 0.04194390892265408,
+      "mean_C": 0.7047217702078566
     },
     {
       "year": 2022,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9494879451846565,
+      "mean_D": 0.03373343417412239,
+      "mean_C": 0.7198617131966101
     },
     {
       "year": 2023,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9149024496545861,
+      "mean_D": 0.05728606294928023,
+      "mean_C": 0.6810647698523293
     },
     {
       "year": 2024,
-      "valid_eligible_pixels": 0,
-      "mean_R": null,
-      "mean_D": null,
-      "mean_C": null
+      "valid_eligible_pixels": 1420,
+      "mean_R": 0.9364231050270397,
+      "mean_D": 0.04256358052450866,
+      "mean_C": 0.6915690734363358
     }
   ],
   "mode": "pilot",
-  "complete": false,
-  "tiles_done": 1,
+  "complete": true,
+  "tiles_done": 2,
   "tiles_total": 2,
   "method_id": "e9446b9f4f95b0ba",
   "method": {

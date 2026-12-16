@@ -1,0 +1,66 @@
+{
+  "period": "2025-Q2",
+  "start": "2025-04-01",
+  "end_exclusive": "2025-07-01",
+  "method_id": "e9446b9f4f95b0ba",
+  "monitor_version": "monitor-v1",
+  "minimum_observations": 1,
+  "tiles": {
+    "r00_c00": {
+      "tile_id": "r00_c00",
+      "pixels": 90000,
+      "eligible_pixels": 90000,
+      "observed_pixels": 89604,
+      "pixels_ge_095": 82588,
+      "raster_url": "https://github.com/geologyin5/deep-canopy-observatory/releases/download/cdr-monitor-e9446b9f4f95b0ba-monitor-v1-2025-Q2/r00_c00_monitor.tif",
+      "raster_digest": "sha256:a7ffb8644b394fee8141230c454ce1515218decedeb041e2f832239869b7d4b9",
+      "reference_digest": "sha256:8b549cf8d3b1d88863c27e56b4b2bb026c659a6860543ba58c0a9e3ef3da5d96",
+      "sum_C": 71971.65916460752,
+      "sum_D": 701.5600386621027,
+      "sum_R": 88686.14382314682,
+      "sum_observations": 183448.0
+    },
+    "r00_c01": {
+      "tile_id": "r00_c01",
+      "pixels": 90000,
+      "eligible_pixels": 88763,
+      "observed_pixels": 88456,
+      "pixels_ge_095": 78256,
+      "raster_url": "https://github.com/geologyin5/deep-canopy-observatory/releases/download/cdr-monitor-e9446b9f4f95b0ba-monitor-v1-2025-Q2/r00_c01_monitor.tif",
+      "raster_digest": "sha256:b023276de5163cc4e86b797dd2ed55c53f50a202b5dbba44a5c6db4a3ef52a95",
+      "reference_digest": "sha256:e9e7a008294a06b733d35260b45f0df552ebe37687bffcc4df330a16f19b2991",
+      "sum_C": 69356.3570600152,
+      "sum_D": 1081.8097847650545,
+      "sum_R": 87034.65892466903,
+      "sum_observations": 179641.0
+    },
+    "r00_c02": {
+      "tile_id": "r00_c02",
+      "pixels": 90000,
+      "eligible_pixels": 90000,
+      "observed_pixels": 90000,
+      "pixels_ge_095": 81761,
+      "raster_url": "https://github.com/geologyin5/deep-canopy-observatory/releases/download/cdr-monitor-e9446b9f4f95b0ba-monitor-v1-2025-Q2/r00_c02_monitor.tif",
+      "raster_digest": "sha256:a1c0aa9df248cbca74a1c55e53e6a327c5cf83969a8a13f4a8c8c10a10a7b59e",
+      "reference_digest": "sha256:ea5e3cb69d0140f469782d781f6df6adb1e48c1083f4db9638ccb9f384360120",
+      "sum_C": 71839.78262135386,
+      "sum_D": 1033.393496456085,
+      "sum_R": 88645.98371246457,
+      "sum_observations": 223315.0
+    },
+    "r00_c03": {
+      "tile_id": "r00_c03",
+      "pixels": 90000,
+      "eligible_pixels": 90000,
+      "observed_pixels": 90000,
+      "pixels_ge_095": 77670,
+      "raster_url": "https://github.com/geologyin5/deep-canopy-observatory/releases/download/cdr-monitor-e9446b9f4f95b0ba-monitor-v1-2025-Q2/r00_c03_monitor.tif",
+      "raster_digest": "sha256:1ddbe3f570450622d6a846e2db3d8259ec31916ba2a0a144e682059d17e94627",
+      "reference_digest": "sha256:27dfd25b167c1bb2074da19c5b3af0c9485ec3d92c72d06cc22efd742089a5fd",
+      "sum_C": 71040.19067513943,
+      "sum_D": 1398.5948041132933,
+      "sum_R": 88175.35967189074,
+      "sum_observations": 220112.0
+    }
+  }
+}

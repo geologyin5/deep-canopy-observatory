@@ -1,0 +1,185 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -61.64247099433914,
+              -1.9643783072952448
+            ],
+            [
+              -61.56156728433107,
+              -1.9643102141590043
+            ],
+            [
+              -61.56149620432206,
+              -2.045709203736395
+            ],
+            [
+              -61.64240390909668,
+              -2.0457801208395177
+            ],
+            [
+              -61.64247099433914,
+              -1.9643783072952448
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "tile_id": "r00_c00",
+        "pixels": 90000,
+        "eligible_pixels": 90000,
+        "observed_pixels": 90000,
+        "observed_fraction": 1.0,
+        "mean_C": 0.8176445057551066,
+        "mean_D": 0.0015331847156604354,
+        "mean_R": 0.9979951181319024,
+        "mean_observations": 2.1943,
+        "fraction_ge_095": 0.9847444444444444,
+        "raster_url": "https://github.com/geologyin5/deep-canopy-observatory/releases/download/cdr-monitor-e9446b9f4f95b0ba-monitor-v1-2025-Q1/r00_c00_monitor.tif",
+        "raster_digest": "sha256:b6303b0cf838384de9eafced6f37b2eff6a8ab6c9dafba54964b035569da954a",
+        "reference_digest": "sha256:8b549cf8d3b1d88863c27e56b4b2bb026c659a6860543ba58c0a9e3ef3da5d96"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -61.56156728433107,
+              -1.9643102141590043
+            ],
+            [
+              -61.48066646550551,
+              -1.9642381838207867
+            ],
+            [
+              -61.480591391439596,
+              -2.045634186147429
+            ],
+            [
+              -61.56149620432206,
+              -2.045709203736395
+            ],
+            [
+              -61.56156728433107,
+              -1.9643102141590043
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "tile_id": "r00_c01",
+        "pixels": 90000,
+        "eligible_pixels": 88763,
+        "observed_pixels": 88520,
+        "observed_fraction": 0.9972623728355283,
+        "mean_C": 0.8068785946568751,
+        "mean_D": 0.002669654072895147,
+        "mean_R": 0.9964093822357992,
+        "mean_observations": 2.1820605512878446,
+        "fraction_ge_095": 0.9744577496610936,
+        "raster_url": "https://github.com/geologyin5/deep-canopy-observatory/releases/download/cdr-monitor-e9446b9f4f95b0ba-monitor-v1-2025-Q1/r00_c01_monitor.tif",
+        "raster_digest": "sha256:b351c4ccddd2807d62c6a849659da563046f244a93ac1fe43eb0ee042db20562",
+        "reference_digest": "sha256:e9e7a008294a06b733d35260b45f0df552ebe37687bffcc4df330a16f19b2991"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -61.48066646550551,
+              -1.9642381838207867
+            ],
+            [
+              -61.3997687003204,
+              -1.964162216999123
+            ],
+            [
+              -61.39968963294702,
+              -2.045555068820992
+            ],
+            [
+              -61.480591391439596,
+              -2.045634186147429
+            ],
+            [
+              -61.48066646550551,
+              -1.9642381838207867
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "tile_id": "r00_c02",
+        "pixels": 90000,
+        "eligible_pixels": 90000,
+        "observed_pixels": 90000,
+        "observed_fraction": 1.0,
+        "mean_C": 0.8116896974636448,
+        "mean_D": 0.001261158005990112,
+        "mean_R": 0.9983488793339994,
+        "mean_observations": 2.6612444444444443,
+        "fraction_ge_095": 0.9877222222222222,
+        "raster_url": "https://github.com/geologyin5/deep-canopy-observatory/releases/download/cdr-monitor-e9446b9f4f95b0ba-monitor-v1-2025-Q1/r00_c02_monitor.tif",
+        "raster_digest": "sha256:81c894b35a8ec682d6b59a75d5c5d8dcba806ed0bdf2f170db84aa2aa66d8376",
+        "reference_digest": "sha256:ea5e3cb69d0140f469782d781f6df6adb1e48c1083f4db9638ccb9f384360120"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -61.3997687003204,
+              -1.964162216999123
+            ],
+            [
+              -61.31887415120311,
+              -1.9640823144517434
+            ],
+            [
+              -61.3187910913115,
+              -2.045471852546284
+            ],
+            [
+              -61.39968963294702,
+              -2.045555068820992
+            ],
+            [
+              -61.3997687003204,
+              -1.964162216999123
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "tile_id": "r00_c03",
+        "pixels": 90000,
+        "eligible_pixels": 90000,
+        "observed_pixels": 90000,
+        "observed_fraction": 1.0,
+        "mean_C": 0.8141167210790846,
+        "mean_D": 0.00021451448738718884,
+        "mean_R": 0.999720845732424,
+        "mean_observations": 3.405022222222222,
+        "fraction_ge_095": 0.9980555555555556,
+        "raster_url": "https://github.com/geologyin5/deep-canopy-observatory/releases/download/cdr-monitor-e9446b9f4f95b0ba-monitor-v1-2025-Q1/r00_c03_monitor.tif",
+        "raster_digest": "sha256:1f5ef9224ea4d045984d27505d019e7eb41699776bd7806dcddce7b6cca342dc",
+        "reference_digest": "sha256:27dfd25b167c1bb2074da19c5b3af0c9485ec3d92c72d06cc22efd742089a5fd"
+      }
+    }
+  ]
+}

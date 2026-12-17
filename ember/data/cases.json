@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "cmt0240",
+      "title": "CMT0240 · Historical recovered comet",
+      "category": "recovered",
+      "date": "2011-01-01",
+      "path": "cases/recovered-example-01/summary.json",
+      "tags": [
+        "recovered",
+        "edge-of-image",
+        "future-corroborated"
+      ]
+    }
+  ],
+  "planned": [
+    {
+      "category": "missed",
+      "status": "awaiting reviewed export"
+    },
+    {
+      "category": "rejected",
+      "status": "awaiting reviewed export"
+    },
+    {
+      "category": "faint",
+      "status": "awaiting reviewed export and sensitivity characterization"
+    }
+  ]
+}

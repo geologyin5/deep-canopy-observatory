@@ -1,0 +1,371 @@
+{
+  "schema": 1,
+  "id": "cmt0240",
+  "title": "Historical recovered comet",
+  "version": "v0.34 pruned profile",
+  "source": "NASA comet training archive, SOHO/LASCO C2",
+  "credit": "SOHO (ESA & NASA), LASCO consortium; NASA comet training archive; EMBER processing",
+  "source_url": "https://registry.opendata.aws/nasa-comets/",
+  "width": 1024,
+  "height": 1024,
+  "prefix_count": 11,
+  "frames": [
+    {
+      "file": "22356892.fts",
+      "utc": "2011-01-01T15:24:05.488000+00:00",
+      "sha256": "991fcfafe83fd1789cf1d3f83b6a10c3a49f24fcb451837459122e3734767980",
+      "layers": {
+        "raw": "frames/raw/00.png",
+        "residual": "frames/residual/00.png"
+      },
+      "withheld": false
+    },
+    {
+      "file": "22356893.fts",
+      "utc": "2011-01-01T15:36:05.580000+00:00",
+      "sha256": "9a982e43e1d17aee21a788ec618f63c96b400319c869e93b4e03cefb8926dc78",
+      "layers": {
+        "raw": "frames/raw/01.png",
+        "residual": "frames/residual/01.png"
+      },
+      "withheld": false
+    },
+    {
+      "file": "22356894.fts",
+      "utc": "2011-01-01T15:48:05.771000+00:00",
+      "sha256": "3ec00ebab8ff911eb23b8325659fdc7da8bff0dadf5ec97867924e033086aa9e",
+      "layers": {
+        "raw": "frames/raw/02.png",
+        "residual": "frames/residual/02.png"
+      },
+      "withheld": false
+    },
+    {
+      "file": "22356895.fts",
+      "utc": "2011-01-01T16:00:08.463000+00:00",
+      "sha256": "aa0830c8e76226ed2fe0007d011ffb4e6cc886a9adb839ef9dabde79a2188e28",
+      "layers": {
+        "raw": "frames/raw/03.png",
+        "background": "frames/background/03.png",
+        "signed": "frames/signed/03.png",
+        "mask": "frames/mask/03.png",
+        "residual": "frames/residual/03.png"
+      },
+      "withheld": false
+    },
+    {
+      "file": "22356896.fts",
+      "utc": "2011-01-01T16:12:05.555000+00:00",
+      "sha256": "0e50ad7bf80dc3deffd13752e95093afbbd7f97f2c4650fdc33daba00875dd8d",
+      "layers": {
+        "raw": "frames/raw/04.png",
+        "background": "frames/background/04.png",
+        "signed": "frames/signed/04.png",
+        "mask": "frames/mask/04.png",
+        "residual": "frames/residual/04.png"
+      },
+      "withheld": false
+    },
+    {
+      "file": "22356897.fts",
+      "utc": "2011-01-01T16:24:07.747000+00:00",
+      "sha256": "f00c246cdf9bc54b662c23be9d8fc5940a67bbd183b3f6f4bddb1d75eec4f4d2",
+      "layers": {
+        "raw": "frames/raw/05.png",
+        "background": "frames/background/05.png",
+        "signed": "frames/signed/05.png",
+        "mask": "frames/mask/05.png",
+        "residual": "frames/residual/05.png"
+      },
+      "withheld": false
+    },
+    {
+      "file": "22356898.fts",
+      "utc": "2011-01-01T16:36:05.539000+00:00",
+      "sha256": "39be609bc42fecff16e64b1011fa00ae1a1834c99848f1c62d97f525c63eeb89",
+      "layers": {
+        "raw": "frames/raw/06.png",
+        "background": "frames/background/06.png",
+        "signed": "frames/signed/06.png",
+        "mask": "frames/mask/06.png",
+        "residual": "frames/residual/06.png"
+      },
+      "withheld": false
+    },
+    {
+      "file": "22356899.fts",
+      "utc": "2011-01-01T16:48:06.818000+00:00",
+      "sha256": "3dc886b0979234ffddaf83a94a92bc3269d34aa7da05232affe5bde80756aa75",
+      "layers": {
+        "raw": "frames/raw/07.png",
+        "background": "frames/background/07.png",
+        "signed": "frames/signed/07.png",
+        "mask": "frames/mask/07.png",
+        "residual": "frames/residual/07.png"
+      },
+      "withheld": false
+    },
+    {
+      "file": "22356900.fts",
+      "utc": "2011-01-01T17:00:05.522000+00:00",
+      "sha256": "c64b643b01abacd6c5f9b229e3d7b3b55797c8283574f6b4e8e7666e91b99d99",
+      "layers": {
+        "raw": "frames/raw/08.png",
+        "background": "frames/background/08.png",
+        "signed": "frames/signed/08.png",
+        "mask": "frames/mask/08.png",
+        "residual": "frames/residual/08.png"
+      },
+      "withheld": false
+    },
+    {
+      "file": "22356901.fts",
+      "utc": "2011-01-01T17:12:05.714000+00:00",
+      "sha256": "328d5a699ceb238140017253ced8c8abfc1b8e87d985efc87ead0aeb3fa7779a",
+      "layers": {
+        "raw": "frames/raw/09.png",
+        "background": "frames/background/09.png",
+        "signed": "frames/signed/09.png",
+        "mask": "frames/mask/09.png",
+        "residual": "frames/residual/09.png"
+      },
+      "withheld": false
+    },
+    {
+      "file": "22356902.fts",
+      "utc": "2011-01-01T17:24:05.506000+00:00",
+      "sha256": "e91f4ecec66f43a8caca7ba615404b0f9548cab6d1bbca57473199b5e8273baa",
+      "layers": {
+        "raw": "frames/raw/10.png",
+        "residual": "frames/residual/10.png"
+      },
+      "withheld": false
+    },
+    {
+      "file": "22356903.fts",
+      "utc": "2011-01-01T17:36:07.197000+00:00",
+      "sha256": "b7ee0332bebaa3ae41edcb7fc9b1b1e4b8826a56c18a5c20d80acc8c2b3c00cd",
+      "layers": {
+        "raw": "frames/raw/11.png",
+        "future": "frames/future/11.png"
+      },
+      "withheld": true
+    },
+    {
+      "file": "22356904.fts",
+      "utc": "2011-01-01T17:48:05.489000+00:00",
+      "sha256": "c8ed0cc3b73686cb0afe751c9fd6143c561e83158961514b682ca6d5a2eef950",
+      "layers": {
+        "raw": "frames/raw/12.png",
+        "future": "frames/future/12.png"
+      },
+      "withheld": true
+    },
+    {
+      "file": "22356905.fts",
+      "utc": "2011-01-01T18:00:05.581000+00:00",
+      "sha256": "7c0611988686ddcf22859babf4d03b2e439e5c29119f861b02c2c667d81bf799",
+      "layers": {
+        "raw": "frames/raw/13.png",
+        "future": "frames/future/13.png"
+      },
+      "withheld": true
+    }
+  ],
+  "model": [
+    {
+      "frame": 3,
+      "x": 994.7361668373943,
+      "y": 856.8070798568627
+    },
+    {
+      "frame": 4,
+      "x": 988.328390828499,
+      "y": 846.4934414761585
+    },
+    {
+      "frame": 5,
+      "x": 981.8750423448948,
+      "y": 836.1064519009667
+    },
+    {
+      "frame": 6,
+      "x": 975.4610112899082,
+      "y": 825.7827457083804
+    },
+    {
+      "frame": 7,
+      "x": 969.0158211718315,
+      "y": 815.4088874336132
+    },
+    {
+      "frame": 8,
+      "x": 962.5936406864492,
+      "y": 805.0720643221472
+    },
+    {
+      "frame": 9,
+      "x": 956.1581637618887,
+      "y": 794.7138399218021
+    }
+  ],
+  "measured": [
+    {
+      "frame": 3,
+      "x": 993.3381167938244,
+      "y": 856.0465769558409
+    },
+    {
+      "frame": 4,
+      "x": 987.443749618263,
+      "y": 846.0758154340162
+    },
+    {
+      "frame": 5,
+      "x": 981.3124167915505,
+      "y": 835.9800791656817
+    },
+    {
+      "frame": 6,
+      "x": 975.0948552999862,
+      "y": 825.7569061917576
+    },
+    {
+      "frame": 7,
+      "x": 968.6913533305079,
+      "y": 815.454708241378
+    },
+    {
+      "frame": 8,
+      "x": 962.1408058996996,
+      "y": 805.1274992247606
+    },
+    {
+      "frame": 9,
+      "x": 955.4531163732112,
+      "y": 794.6783336100631
+    }
+  ],
+  "forecast": [
+    {
+      "frame": 11,
+      "predicted": [
+        942.9180053807768,
+        774.2487407315855
+      ],
+      "measured": [
+        941.0,
+        773.0
+      ],
+      "hit": true
+    },
+    {
+      "frame": 12,
+      "predicted": [
+        936.5237271909797,
+        763.9929379589904
+      ],
+      "measured": [
+        934.0,
+        763.0
+      ],
+      "hit": true
+    },
+    {
+      "frame": 13,
+      "predicted": [
+        930.1135510802708,
+        753.7118303420015
+      ],
+      "measured": [
+        927.0,
+        751.0
+      ],
+      "hit": false
+    }
+  ],
+  "reference": [
+    {
+      "frame": 0,
+      "x": 1009.8,
+      "y": 884.7
+    },
+    {
+      "frame": 1,
+      "x": 1004.3,
+      "y": 874.9
+    },
+    {
+      "frame": 2,
+      "x": 998.4,
+      "y": 865.3
+    },
+    {
+      "frame": 3,
+      "x": 992.85,
+      "y": 855.4
+    },
+    {
+      "frame": 4,
+      "x": 987.05,
+      "y": 845.45
+    },
+    {
+      "frame": 5,
+      "x": 980.9,
+      "y": 835.65
+    },
+    {
+      "frame": 6,
+      "x": 974.25,
+      "y": 825.45
+    },
+    {
+      "frame": 7,
+      "x": 968.1,
+      "y": 815.2
+    },
+    {
+      "frame": 8,
+      "x": 961.45,
+      "y": 804.85
+    },
+    {
+      "frame": 9,
+      "x": 954.8,
+      "y": 794.1
+    },
+    {
+      "frame": 10,
+      "x": 947.8,
+      "y": 783.7
+    },
+    {
+      "frame": 11,
+      "x": 940.7,
+      "y": 772.25
+    },
+    {
+      "frame": 12,
+      "x": 933.45,
+      "y": 761.4
+    },
+    {
+      "frame": 13,
+      "x": 926.35,
+      "y": 751.1
+    }
+  ],
+  "stack_score": 13.55462464590326,
+  "support": 7,
+  "linear": {
+    "rms": 0.4950135180087552,
+    "acceleration": 0.0
+  },
+  "curve": {
+    "rms": 0.038753545009294246,
+    "acceleration": 4.381835669898242
+  },
+  "future_reference_corroborated": true,
+  "notes": "Exposure-normalized FITS previews, array row order preserved (y increases downward). Display stretches only; not calibrated photometry. Signed maps use selected search window; residuals use leave-one-out prefix median. Future layer uses fixed prefix background and prospective response. Curated historical example, not independent validation or a new discovery."
+}

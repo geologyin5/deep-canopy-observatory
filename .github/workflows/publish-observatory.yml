@@ -106,7 +106,8 @@ jobs:
       - name: Include EMBER microsite
         run: |
           mkdir -p public/ember
-          cp ember/index.html ember/mark.svg public/ember/
+          cp ember/index.html ember/mark.svg ember/real.js public/ember/
+          if [ -d ember/data ]; then cp -r ember/data public/ember/; fi
           test -s public/ember/index.html
           test -s public/ember/mark.svg
       - name: Upload website

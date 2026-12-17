@@ -6,7 +6,6 @@ on:
     branches: [main]
     paths:
       - '*.html'
-      - 'ember/**'
       - 'amazon-fieldwork.webp'
       - '.github/scripts/build_observatory_ui.py'
       - '.github/scripts/build_cdr_spatial.py'
@@ -103,13 +102,6 @@ jobs:
         run: python .github/scripts/build_catalogue.py public
       - name: Build shared observatory design and navigation
         run: python .github/scripts/build_observatory_ui.py public
-      - name: Include EMBER microsite
-        run: |
-          mkdir -p public/ember
-          cp ember/index.html ember/mark.svg ember/real.js public/ember/
-          if [ -d ember/data ]; then cp -r ember/data public/ember/; fi
-          test -s public/ember/index.html
-          test -s public/ember/mark.svg
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
         with:

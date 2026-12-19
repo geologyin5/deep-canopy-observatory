@@ -46,7 +46,7 @@
       "period": "2026-Q1",
       "start": "2026-01-01",
       "end_exclusive": "2026-04-01",
-      "tiles_done": 1,
+      "tiles_done": 5,
       "tiles_total": 624,
       "complete": false
     },

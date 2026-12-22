@@ -2,6 +2,9 @@ name: Publish Observatory
 
 on:
   workflow_dispatch:
+  # Batch routine collector updates into a single daily publication (UTC).
+  schedule:
+    - cron: '47 23 * * *'
   push:
     branches: [main]
     paths:
@@ -41,7 +44,10 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event != 'schedule')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -107,6 +113,7 @@ jobs:
         with:
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: public
+          retention-days: 1
       - name: Allow uploaded artifact metadata to propagate
         run: sleep 60
       - name: Publish website

@@ -1,8 +1,8 @@
 name: Historical Thermal Anomaly Backfill
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 2,8,14,20 * * *'
+  # Historical backfill temporarily manual-only to reduce routine usage.
+  # Restore schedule: cron '17 2,8,14,20 * * *' when ready.
 permissions:
   contents: write
 concurrency:

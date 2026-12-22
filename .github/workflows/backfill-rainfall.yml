@@ -2,8 +2,8 @@ name: Historical Rainfall Backfill
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 3 * * *'
+  # Historical backfill temporarily manual-only to reduce routine usage.
+  # Restore schedule: cron '17 3 * * *' when ready.
 
 permissions:
   contents: write

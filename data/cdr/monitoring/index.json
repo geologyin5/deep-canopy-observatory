@@ -30,7 +30,7 @@
       "period": "2025-Q3",
       "start": "2025-07-01",
       "end_exclusive": "2025-10-01",
-      "tiles_done": 4,
+      "tiles_done": 8,
       "tiles_total": 624,
       "complete": false
     },

@@ -354,3 +354,4 @@ date,site_id,latitude,longitude,precipitation_mm,source
 2026-12-19,MANAUS_TEST,-3.119,-60.0217,5.9,Open-Meteo ERA5
 2026-12-20,MANAUS_TEST,-3.119,-60.0217,5.2,Open-Meteo ERA5
 2026-12-21,MANAUS_TEST,-3.119,-60.0217,3.7,Open-Meteo ERA5
+2026-12-22,MANAUS_TEST,-3.119,-60.0217,6.1,Open-Meteo ERA5
